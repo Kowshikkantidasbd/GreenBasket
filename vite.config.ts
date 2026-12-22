@@ -7,10 +7,15 @@ import {defineConfig} from 'vite';
 const FRONTEND_DIR = import.meta.dirname;
 
 export default defineConfig(() => {
+  const outDir =
+    process.env.VERCEL === '1'
+      ? path.resolve(FRONTEND_DIR, 'dist')
+      : path.resolve(FRONTEND_DIR, '../dist');
+
   return {
     root: FRONTEND_DIR,
     build: {
-      outDir: path.resolve(FRONTEND_DIR, '../dist'),
+      outDir,
       emptyOutDir: true,
     },
     plugins: [
@@ -26,10 +31,9 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(FRONTEND_DIR, '../dist');
           const srcAssets = path.resolve(FRONTEND_DIR, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+          const distAssets = path.resolve(outDir, 'src/assets');
+          if (fs.existsSync(outDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
         },
