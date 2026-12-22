@@ -28,7 +28,11 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
+export function resolveApiUrl(url: string): string {
+  return url.startsWith('http') ? url : `${API_BASE_URL}${url}`;
+}
+
+export function buildApiHeaders(options: RequestInit = {}): Headers {
   const headers = new Headers(options.headers || {});
   if (!headers.has('Content-Type') && options.body && typeof options.body === 'string') {
     headers.set('Content-Type', 'application/json');
@@ -37,8 +41,12 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   if (inMemoryToken) {
     headers.set('Authorization', `Bearer ${inMemoryToken}`);
   }
+  return headers;
+}
 
-  const targetUrl = url.startsWith('http') ? url : `${API_BASE_URL}${url}`;
+export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const headers = buildApiHeaders(options);
+  const targetUrl = resolveApiUrl(url);
 
   const res = await fetch(targetUrl, {
     ...options,
