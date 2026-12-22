@@ -6,7 +6,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   LayoutGrid,
   Users,
@@ -15,6 +15,11 @@ import {
   UserCircle,
   Loader2,
   PackageOpen,
+  Store as StoreIcon,
+  Camera,
+  Upload,
+  X,
+  ExternalLink,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -27,7 +32,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from 'recharts';
-import type { CouponRecord, PublicUser, TransactionRecord } from '../../types/index.ts';
+import type { CouponRecord, PublicUser, StoreRecord, TransactionRecord } from '../../types/index.ts';
 import { apiFetch } from '../../lib/api.ts';
 import { formatCurrency } from '../../lib/pricing.ts';
 import { useToast } from '../../context/ToastContext.tsx';
@@ -53,20 +58,45 @@ interface AdminDashboardData {
   coupons: CouponRecord[];
 }
 
-type AdminTab = 'overview' | 'managers' | 'transactions' | 'coupons' | 'profile';
+type AdminTab = 'overview' | 'stores' | 'managers' | 'transactions' | 'coupons' | 'profile';
+
+const ADMIN_STORE_PRESETS = [
+  { label: 'Fresh Harvest', url: '/src/assets/images/hero_fresh_harvest_1797496521078.jpg' },
+  { label: 'Dairy & Bakery', url: '/src/assets/images/hero_dairy_bakery_1797496520812.jpg' },
+  { label: 'Pantry Express', url: '/src/assets/images/hero_pantry_express_1797496520263.jpg' },
+];
 
 export function AdminDashboard() {
   const { showToast } = useToast();
   const [searchParams] = useSearchParams();
 
-  const [tab, setTab] = useState<AdminTab>(() =>
-    searchParams.get('tab') === 'profile' ? 'profile' : 'overview'
-  );
+  const [tab, setTab] = useState<AdminTab>(() => {
+    const t = searchParams.get('tab');
+    if (t === 'profile' || t === 'stores' || t === 'managers' || t === 'transactions' || t === 'coupons') {
+      return t;
+    }
+    return 'overview';
+  });
   const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [stores, setStores] = useState<StoreRecord[]>([]);
+  const [editingStore, setEditingStore] = useState<StoreRecord | null>(null);
+  const [draftCover, setDraftCover] = useState('');
+  const [draftLogo, setDraftLogo] = useState('');
+  const [draftDesc, setDraftDesc] = useState('');
+  const [savingStore, setSavingStore] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
 
   useEffect(() => {
     const requestedTab = searchParams.get('tab');
-    if (requestedTab === 'profile' || requestedTab === 'managers' || requestedTab === 'transactions' || requestedTab === 'coupons' || requestedTab === 'overview') {
+    if (
+      requestedTab === 'profile' ||
+      requestedTab === 'stores' ||
+      requestedTab === 'managers' ||
+      requestedTab === 'transactions' ||
+      requestedTab === 'coupons' ||
+      requestedTab === 'overview'
+    ) {
       setTab(requestedTab);
     }
   }, [searchParams]);
@@ -81,10 +111,14 @@ export function AdminDashboard() {
   const loadDashboard = async (statusFilter = paymentFilter) => {
     try {
       setLoading(true);
-      const res = await apiFetch<AdminDashboardData>(
-        `/api/admin/dashboard?paymentStatus=${encodeURIComponent(statusFilter)}`
-      );
+      const [res, storesRes] = await Promise.all([
+        apiFetch<AdminDashboardData>(
+          `/api/admin/dashboard?paymentStatus=${encodeURIComponent(statusFilter)}`
+        ),
+        apiFetch<{ stores: StoreRecord[] }>('/api/stores'),
+      ]);
       setData(res);
+      setStores(storesRes.stores);
     } catch (err) {
       showToast((err as Error).message || 'Could not load Admin Dashboard.', 'error');
     } finally {
@@ -95,6 +129,70 @@ export function AdminDashboard() {
   useEffect(() => {
     void loadDashboard(paymentFilter);
   }, [paymentFilter]);
+
+  const openStoreEditor = (store: StoreRecord) => {
+    setEditingStore(store);
+    setDraftCover(store.coverPhotoUrl || ADMIN_STORE_PRESETS[0].url);
+    setDraftLogo(store.logoUrl || '');
+    setDraftDesc(store.description || '');
+  };
+
+  const handleStoreImageUpload = async (file: File, target: 'cover' | 'logo') => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowed.includes(file.type)) {
+      showToast('Please choose a JPG, PNG, WebP, or GIF image.', 'error');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Image must be 5 MB or smaller.', 'error');
+      return;
+    }
+    const setBusy = target === 'cover' ? setUploadingCover : setUploadingLogo;
+    try {
+      setBusy(true);
+      const formData = new FormData();
+      formData.append('image', file);
+      const json = await apiFetch<{ display_url?: string; url?: string }>('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const uploadedUrl = json.display_url || json.url;
+      if (!uploadedUrl) throw new Error('Upload service did not return an image URL.');
+      if (target === 'cover') {
+        setDraftCover(uploadedUrl);
+      } else {
+        setDraftLogo(uploadedUrl);
+      }
+      showToast('Image uploaded successfully!', 'success');
+    } catch (err) {
+      showToast((err as Error).message || 'Could not upload image.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSaveStore = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingStore) return;
+    try {
+      setSavingStore(true);
+      const res = await apiFetch<{ store: StoreRecord }>(`/api/stores/${editingStore._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          coverPhotoUrl: draftCover.trim(),
+          logoUrl: draftLogo.trim(),
+          description: draftDesc.trim(),
+        }),
+      });
+      setStores((prev) => prev.map((s) => (s._id === res.store._id ? res.store : s)));
+      setEditingStore(null);
+      showToast('Store images & profile updated.', 'success');
+    } catch (err) {
+      showToast((err as Error).message || 'Could not update store.', 'error');
+    } finally {
+      setSavingStore(false);
+    }
+  };
 
   const handleToggleManager = async (managerId: string) => {
     try {
@@ -137,6 +235,7 @@ export function AdminDashboard() {
 
   const navItems: Array<{ id: AdminTab; label: string; icon: typeof LayoutGrid }> = [
     { id: 'overview', label: 'Admin Overview', icon: LayoutGrid },
+    { id: 'stores', label: 'Manage Stores & Images', icon: StoreIcon },
     { id: 'managers', label: 'Manage Store Managers', icon: Users },
     { id: 'transactions', label: 'Manage Transactions', icon: Receipt },
     { id: 'coupons', label: 'Discount Coupons', icon: TicketPercent },
@@ -257,6 +356,62 @@ export function AdminDashboard() {
                 </div>
               </div>
             </>
+          ) : tab === 'stores' ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <div>
+                    <h2 className="text-lg font-semibold text-zinc-900">
+                      Partner Stores & Images ({stores.length})
+                    </h2>
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      Upload cover banners, store logos, and update store descriptions.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {stores.map((store) => (
+                    <div
+                      key={store._id}
+                      className="rounded-xl border border-zinc-200 bg-[#FAF9F6] overflow-hidden flex flex-col"
+                    >
+                      <div className="relative h-32 bg-[#184331] overflow-hidden">
+                        <img
+                          src={store.coverPhotoUrl || ADMIN_STORE_PRESETS[0].url}
+                          alt={`${store.name} cover`}
+                          className="h-full w-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/60 to-transparent" />
+                        <span className="absolute bottom-2.5 left-3 text-white text-sm font-semibold drop-shadow-sm">
+                          {store.name}
+                        </span>
+                      </div>
+                      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <p className="text-xs text-zinc-600 line-clamp-2">{store.description}</p>
+                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-200/80">
+                          <Link
+                            to={`/shop?storeId=${store._id}`}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 hover:text-emerald-900"
+                          >
+                            <span>View</span>
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => openStoreEditor(store)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer transition-colors"
+                          >
+                            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Edit Images</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           ) : tab === 'managers' && data ? (
             <div className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6 space-y-4">
               <h2 className="text-lg font-semibold text-zinc-900">
@@ -466,6 +621,170 @@ export function AdminDashboard() {
           )}
         </div>
       </div>
+
+      {/* Store Image & Profile Editor Modal */}
+      {editingStore && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Edit ${editingStore.name} images`}
+          onClick={() => setEditingStore(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4"
+        >
+          <form
+            onSubmit={handleSaveStore}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 space-y-4 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setEditingStore(null)}
+              aria-label="Close store editor"
+              className="absolute top-3.5 right-3.5 h-8 w-8 rounded-lg inline-flex items-center justify-center text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="pr-8">
+              <p className="text-xs font-medium text-emerald-800">Admin Store Control</p>
+              <h2 className="font-display text-xl font-semibold text-zinc-900">
+                {editingStore.name}
+              </h2>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-zinc-700">Cover Presets</p>
+              <div className="grid grid-cols-3 gap-2">
+                {ADMIN_STORE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.url}
+                    type="button"
+                    onClick={() => setDraftCover(preset.url)}
+                    className={`relative rounded-lg overflow-hidden border-2 aspect-[16/10] cursor-pointer ${
+                      draftCover === preset.url
+                        ? 'border-emerald-800 ring-2 ring-emerald-200'
+                        : 'border-zinc-200 hover:border-zinc-300'
+                    }`}
+                  >
+                    <img src={preset.url} alt={preset.label} className="h-full w-full object-cover" />
+                    <span className="absolute inset-x-0 bottom-0 bg-zinc-950/65 text-[10px] font-medium text-white py-0.5 text-center truncate px-1">
+                      {preset.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label htmlFor="admin-store-cover" className="text-xs font-medium text-zinc-700">
+                  Cover Photo URL
+                </label>
+                <label
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 text-[11px] font-semibold cursor-pointer transition-colors ${
+                    uploadingCover ? 'opacity-60 pointer-events-none' : ''
+                  }`}
+                >
+                  {uploadingCover ? (
+                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Upload className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span>{uploadingCover ? 'Uploading...' : 'Upload Image'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    disabled={uploadingCover}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleStoreImageUpload(file, 'cover');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+              <input
+                id="admin-store-cover"
+                type="text"
+                value={draftCover}
+                onChange={(e) => setDraftCover(e.target.value)}
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:border-emerald-800"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label htmlFor="admin-store-logo" className="text-xs font-medium text-zinc-700">
+                  Store Logo (Optional)
+                </label>
+                <label
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 text-[11px] font-semibold cursor-pointer transition-colors ${
+                    uploadingLogo ? 'opacity-60 pointer-events-none' : ''
+                  }`}
+                >
+                  {uploadingLogo ? (
+                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Upload className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span>{uploadingLogo ? 'Uploading...' : 'Upload Logo'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    disabled={uploadingLogo}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleStoreImageUpload(file, 'logo');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+              <input
+                id="admin-store-logo"
+                type="text"
+                value={draftLogo}
+                onChange={(e) => setDraftLogo(e.target.value)}
+                placeholder="https://example.com/logo.png"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:border-emerald-800"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="admin-store-desc" className="block text-xs font-medium text-zinc-700 mb-1">
+                Description
+              </label>
+              <textarea
+                id="admin-store-desc"
+                rows={2}
+                value={draftDesc}
+                onChange={(e) => setDraftDesc(e.target.value)}
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:border-emerald-800"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditingStore(null)}
+                className="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingStore || uploadingCover || uploadingLogo}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+              >
+                {savingStore && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <span>Save Store</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
