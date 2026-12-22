@@ -9,23 +9,15 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     overflow-x: clip;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
 
   body {
     overflow-x: clip;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
 
   h1, h2, .font-display {
@@ -33,15 +25,44 @@
   }
 }
 
+/* Hide scrollbars everywhere across the site while preserving wheel, touch, and keyboard scrolling. */
+*,
+*::before,
+*::after,
+html,
+body {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-button,
+*::-webkit-scrollbar-corner {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+/* Skips layout & paint work for off-screen sections during fast mobile scrolling. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
 .no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 .no-scrollbar::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 .tabular-nums {
