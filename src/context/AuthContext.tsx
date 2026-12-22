@@ -7,19 +7,16 @@
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { PublicUser, UserRole } from '../types/index.ts';
 import { apiFetch, setInMemoryToken } from '../lib/api.ts';
-
-import type { AuthPromptState } from '../components/AuthPromptModal.tsx';
 
 interface AuthContextValue {
   user: PublicUser | null;
   authLoading: boolean;
   adminClaimed: boolean;
   googleOAuthConfigured: boolean;
-  authPrompt: AuthPromptState | null;
-  openAuthPrompt: (payload: Omit<AuthPromptState, 'open'>) => void;
-  closeAuthPrompt: () => void;
+  redirectToLogin: () => void;
   refreshAuth: () => Promise<void>;
   login: (email: string, password: string) => Promise<PublicUser>;
   register: (payload: {
@@ -46,19 +43,18 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState<PublicUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [adminClaimed, setAdminClaimed] = useState(true);
   const [googleOAuthConfigured, setGoogleOAuthConfigured] = useState(false);
-  const [authPrompt, setAuthPrompt] = useState<AuthPromptState | null>(null);
 
-  const openAuthPrompt = useCallback((payload: Omit<AuthPromptState, 'open'>) => {
-    setAuthPrompt({ open: true, ...payload });
-  }, []);
-
-  const closeAuthPrompt = useCallback(() => {
-    setAuthPrompt(null);
-  }, []);
+  const redirectToLogin = useCallback(() => {
+    navigate('/login', {
+      state: { from: location.pathname + location.search },
+    });
+  }, [location.pathname, location.search, navigate]);
 
   const refreshAuth = useCallback(async () => {
     try {
@@ -120,21 +116,94 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const googleLogin = useCallback(
     async (payload?: { name?: string; email?: string; role?: 'customer' | 'manager' }) => {
+      const role = payload?.role === 'manager' ? 'manager' : 'customer';
       if (googleOAuthConfigured) {
-        const res = await apiFetch<{ url?: string; redirect?: boolean }>(
-          '/api/better-auth/sign-in/social',
-          {
-            method: 'POST',
-            body: JSON.stringify({
-              provider: 'google',
-              callbackURL: `${window.location.origin}/dashboard`,
-            }),
-          }
+        const res = await apiFetch<{ url?: string; message?: string }>(
+          `/api/auth/google/url?role=${encodeURIComponent(role)}`
         );
-        if (res.url) {
-          window.location.assign(res.url);
-          return null;
+        if (!res.url) {
+          throw new Error(res.message || 'Could not start Google Sign-In.');
         }
+
+        const width = 520;
+        const height = 640;
+        const left = window.screenX + Math.max(0, (window.outerWidth - width) / 2);
+        const top = window.screenY + Math.max(0, (window.outerHeight - height) / 2);
+        const popup = window.open(
+          res.url,
+          'greenbasket_google_oauth',
+          `width=${width},height=${height},left=${Math.round(left)},top=${Math.round(top)},scrollbars=yes,resizable=yes`
+        );
+
+        if (!popup) {
+          throw new Error('Please allow popups for this site to sign in with Google.');
+        }
+
+        return await new Promise<PublicUser | null>((resolve, reject) => {
+          let settled = false;
+          let pollTimer: number | null = null;
+
+          const cleanup = () => {
+            window.removeEventListener('message', handleMessage);
+            if (pollTimer !== null) {
+              window.clearInterval(pollTimer);
+              pollTimer = null;
+            }
+          };
+
+          const finishWithBootstrap = async (silentIfMissing: boolean) => {
+            try {
+              const boot = await apiFetch<{
+                user: PublicUser | null;
+                adminClaimed: boolean;
+                googleOAuthConfigured: boolean;
+              }>('/api/auth/bootstrap');
+              setAdminClaimed(Boolean(boot.adminClaimed));
+              setGoogleOAuthConfigured(Boolean(boot.googleOAuthConfigured));
+              if (boot.user) {
+                setUser(boot.user);
+                resolve(boot.user);
+              } else if (silentIfMissing) {
+                resolve(null);
+              } else {
+                reject(
+                  new Error(
+                    'Google sign-in completed, but session cookies were blocked by your browser. Please allow third-party cookies or open the app directly.'
+                  )
+                );
+              }
+            } catch (err) {
+              if (silentIfMissing) resolve(null);
+              else reject(err);
+            }
+          };
+
+          const handleMessage = (event: MessageEvent) => {
+            if (event.origin !== window.location.origin) return;
+            if (event.source !== popup) return;
+            if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              void finishWithBootstrap(false);
+            } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              reject(new Error(event.data?.error || 'Google sign-in failed.'));
+            }
+          };
+
+          window.addEventListener('message', handleMessage);
+
+          // Handle manual popup close or strict COOP severing window.opener
+          pollTimer = window.setInterval(() => {
+            if (!popup.closed || settled) return;
+            settled = true;
+            cleanup();
+            void finishWithBootstrap(true);
+          }, 450);
+        });
       }
 
       const res = await apiFetch<{ user: PublicUser; token: string }>('/api/auth/google', {
@@ -196,9 +265,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         authLoading,
         adminClaimed,
         googleOAuthConfigured,
-        authPrompt,
-        openAuthPrompt,
-        closeAuthPrompt,
+        redirectToLogin,
         refreshAuth,
         login,
         register,
