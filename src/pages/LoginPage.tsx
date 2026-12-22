@@ -92,7 +92,7 @@ export function LoginPage() {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:py-8 overflow-y-auto overflow-x-hidden">
+    <section className="relative min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:py-8 overflow-hidden no-scrollbar">
       {/* Atmospheric Market Background */}
       <img
         src="/src/assets/images/hero_fresh_harvest_1797496521078.jpg"
@@ -268,7 +268,7 @@ export function LoginPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-zinc-600">
           <span>
             New here?{' '}
-            <Link to="/register" className="font-semibold text-emerald-900 hover:underline">
+            <Link to="/register" state={{ from: redirectTo }} className="font-semibold text-emerald-900 hover:underline">
               Create an account
             </Link>
           </span>
