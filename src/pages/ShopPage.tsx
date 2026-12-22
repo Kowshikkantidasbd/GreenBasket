@@ -19,6 +19,7 @@ import {
   X,
   Loader2,
   ArrowLeft,
+  Upload,
 } from 'lucide-react';
 import type { ProductRecord, StoreRecord } from '../types/index.ts';
 import { apiFetch } from '../lib/api.ts';
@@ -106,6 +107,42 @@ export function ShopPage() {
   const [draftLogo, setDraftLogo] = useState('');
   const [draftDesc, setDraftDesc] = useState('');
   const [savingStore, setSavingStore] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+
+  const handleStoreImageUpload = async (file: File, target: 'cover' | 'logo') => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowed.includes(file.type)) {
+      showToast('Please choose a JPG, PNG, WebP, or GIF image.', 'error');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Image must be 5 MB or smaller.', 'error');
+      return;
+    }
+    const setBusy = target === 'cover' ? setUploadingCover : setUploadingLogo;
+    try {
+      setBusy(true);
+      const formData = new FormData();
+      formData.append('image', file);
+      const json = await apiFetch<{ display_url?: string; url?: string }>('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const uploadedUrl = json.display_url || json.url;
+      if (!uploadedUrl) throw new Error('Upload service did not return an image URL.');
+      if (target === 'cover') {
+        setDraftCover(uploadedUrl);
+      } else {
+        setDraftLogo(uploadedUrl);
+      }
+      showToast('Image uploaded successfully!', 'success');
+    } catch (err) {
+      showToast((err as Error).message || 'Could not upload image.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -239,7 +276,31 @@ export function ShopPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10 space-y-5 sm:space-y-8">
       {/* Store Profile Banner (shown when browsing a specific partner store) */}
       {activeStore ? (
-        <section className="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-sm">
+        <div className="space-y-3">
+          {/* Clean back navigation bar positioned above the store banner */}
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setStoreId('All')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 text-zinc-800 px-3 py-1.5 text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4 text-emerald-900" aria-hidden="true" />
+              <span>All Stores</span>
+            </button>
+
+            {canEditStore && (
+              <button
+                type="button"
+                onClick={openStoreEditor}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white px-3 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              >
+                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Edit Store Images</span>
+              </button>
+            )}
+          </div>
+
+          <section className="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-sm">
           <div className="relative h-44 sm:h-56 lg:h-64 w-full bg-[#184331] overflow-hidden">
             <img
               src={activeStore.coverPhotoUrl || STORE_COVER_PRESETS[0].url}
@@ -248,18 +309,9 @@ export function ShopPage() {
               className="h-full w-full object-cover"
             />
             <div
-              className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-zinc-950/25 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-zinc-950/15 to-transparent"
               aria-hidden="true"
             />
-
-            <button
-              type="button"
-              onClick={() => setStoreId('All')}
-              className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 inline-flex items-center gap-1.5 rounded-lg bg-white/92 hover:bg-white text-zinc-900 px-3 py-1.5 text-xs font-semibold shadow-md backdrop-blur-sm transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>All Stores</span>
-            </button>
 
             {canEditStore && (
               <button
@@ -322,6 +374,7 @@ export function ShopPage() {
             </div>
           </div>
         </section>
+        </div>
       ) : (
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 border-b border-zinc-200 pb-4 sm:pb-6">
           <div>
@@ -468,7 +521,7 @@ export function ShopPage() {
           {errorMsg}
         </div>
       ) : loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
           {Array.from({ length: 8 }).map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}
@@ -489,7 +542,7 @@ export function ShopPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
           {data.items.map((product) => (
             <ProductCard key={product._id} product={product} />
           ))}
@@ -554,9 +607,34 @@ export function ShopPage() {
             </div>
 
             <div>
-              <label htmlFor="store-cover-input" className="block text-xs font-medium text-zinc-700 mb-1">
-                Cover Photo URL
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label htmlFor="store-cover-input" className="text-xs font-medium text-zinc-700">
+                  Cover Photo URL
+                </label>
+                <label
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 text-[11px] font-semibold cursor-pointer transition-colors ${
+                    uploadingCover ? 'opacity-60 pointer-events-none' : ''
+                  }`}
+                >
+                  {uploadingCover ? (
+                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Upload className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span>{uploadingCover ? 'Uploading...' : 'Upload Image'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    disabled={uploadingCover}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleStoreImageUpload(file, 'cover');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
               <input
                 id="store-cover-input"
                 type="text"
@@ -568,9 +646,34 @@ export function ShopPage() {
             </div>
 
             <div>
-              <label htmlFor="store-logo-input" className="block text-xs font-medium text-zinc-700 mb-1">
-                Store Logo / Profile Photo URL (Optional)
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label htmlFor="store-logo-input" className="text-xs font-medium text-zinc-700">
+                  Store Logo / Profile Photo (Optional)
+                </label>
+                <label
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 text-[11px] font-semibold cursor-pointer transition-colors ${
+                    uploadingLogo ? 'opacity-60 pointer-events-none' : ''
+                  }`}
+                >
+                  {uploadingLogo ? (
+                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Upload className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span>{uploadingLogo ? 'Uploading...' : 'Upload Logo'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    disabled={uploadingLogo}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleStoreImageUpload(file, 'logo');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
               <input
                 id="store-logo-input"
                 type="text"
