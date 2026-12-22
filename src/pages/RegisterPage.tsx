@@ -67,7 +67,7 @@ export function RegisterPage() {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:py-8 overflow-y-auto overflow-x-hidden">
+    <section className="relative min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:py-8 overflow-hidden no-scrollbar">
       {/* Atmospheric Market Background */}
       <img
         src="/src/assets/images/hero_dairy_bakery_1797496520812.jpg"
