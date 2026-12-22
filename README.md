@@ -1,41 +1,37 @@
-# GreenBasket — Smart Grocery Marketplace & Delivery System
+# GreenBasket — Frontend Client
 
-## Purpose
-GreenBasket connects customers with neighborhood grocery stores through a unified storefront, role-based dashboards (Customer, Store Manager, Admin), real-time order tracking, and an AI-powered grocery shopping assistant.
+**Live Preview URL:** https://ais-pre-hpsjwnve7tpgqmfiwzesoi-647036273379.asia-southeast1.run.app
 
-## Project Structure
-- `frontend/src/app/`: App entry (`favicon.ico`, `globals.css`, `layout.tsx`, `page.tsx`) organized cleanly for Vite and future Next.js migration.
-- `frontend/src/pages/`: Route-level pages (`HomePage`, `ShopPage`, `ProductDetailsPage`, `CartPage`, `CheckoutPage`, `PaymentResultPage`, `DashboardPage`, `LoginPage`, `RegisterPage`, `WishlistPage`).
-- `frontend/src/components/`: Reusable UI (`Navbar`, `Footer`, `ProductCard`, `AiAssistantDrawer`, `ErrorBoundary`, `dashboards/`).
-- `frontend/src/context/`: Shared React state (`AuthContext`, `CartContext`, `ToastContext`).
-- `frontend/src/lib/`: Shared helpers (`api.ts` for authenticated fetches, `pricing.ts` for totals & validation).
-- `backend/`:
-  - `server.ts`: All Express API routes with clear section headers.
-  - `auth.ts`: CORS allowlist, BetterAuth & Google OAuth, `scrypt` password hashing, JWT HttpOnly cookies, CSRF guard, and RBAC.
-  - `db.ts`: Shared data types, seed catalog, local JSON store (`backend/data/greenbasket.json`), and optional MongoDB sync.
-  - `services.ts`: ImgBB image uploads, Stripe Checkout, Gemini grocery assistant, and pure analytics/filtering helpers (tested in `analytics.test.ts`).
-- `server.ts`: Root runtime entry point launching `backend/server.ts` on port 3000.
+React 19 + Vite + Tailwind CSS v4 frontend for the GreenBasket Smart Grocery Marketplace & Delivery System.
+
+## Architecture Note
+This app runs purely on **Vite + React Router v7** (NOT Next.js). `frontend/index.html` mounts `/src/app/page.tsx`, and the `frontend/src/app/` folder simply holds the entry layout (`layout.tsx`), route table (`page.tsx`), global CSS (`globals.css`), and favicon cleanly.
 
 ## Key Features
-- **Public Storefront & Catalog**: 3-slide auto-transitioning hero showcase, featured groceries, active special offers, advanced keyword/category/store/price filtering, and server-backed pagination.
-- **Authentication, BetterAuth & RBAC**: BetterAuth (`better-auth`) + optional Google Sign-In, credentialed `cors` origin allowlist, custom JWT + `scrypt`-hashed credentials, HttpOnly `SameSite=None` session cookies, password strength validation, and reload-safe private route protection.
-- **Smart Cart & Checkout**: Real-time quantity updates, automatic savings and free-delivery threshold calculation, coupon validation, Cash on Delivery and Stripe payment callbacks (`/payment/success`, `/payment/fail`, `/payment/cancel`).
+- **Public Storefront**: Seamless auto-crossfading 3-slide hero banner, featured groceries, special offers, partner store profiles with clean top-left back navigation, debounced search, category/store/price filters, and pagination.
+- **Product Details**: Balanced quantity/total/wishlist controls, **Add to Cart** & **Buy Now** actions, provenance & storage guidance, verified buyer reviews, and fullscreen photo lightbox.
+- **Authentication & Reload-Safe Routes**: Email/password registration (uppercase, lowercase, 6+ chars validation), login redirect preserving target route, Google Sign-In support, and `ProtectedRoute` session restoration on refresh.
+- **Cart, Wishlist & Checkout**: Live totals, coupon application, Cash on Delivery & Stripe Checkout, and payment result pages (`/payment/success`, `/payment/fail`, `/payment/cancel`).
 - **Role-Based Dashboards**:
-  - **Customer**: Order KPIs, order cancellation, cart, wishlist, and profile management.
-  - **Store Manager**: Store-scoped inventory KPIs, Recharts sales & category charts, product CRUD with ImgBB image uploads, and order fulfillment status workflow.
-  - **Admin**: Platform-wide aggregated analytics, manager activation/deactivation, transaction ledger filtering, and coupon management.
-- **AI Grocery Shopping Assistant**: Powered server-side by Google Gemini (`@google/genai` Interactions API) for meal planning, weekly shopping lists, unit/quantity guidance, and out-of-stock alternatives grounded in the live store catalog.
+  - **Customer**: Order KPIs, cancellation, wishlist, cart, and profile editor.
+  - **Store Manager**: Store-scoped inventory KPIs, Recharts charts, product CRUD with ImgBB image upload, and order fulfillment status workflow.
+  - **Admin**: Platform-wide KPIs & charts, **Manage Stores & Images** (ImgBB cover/logo upload), manager activation/deactivation, transaction ledger, and coupons.
+- **Compact Floating AI Popup**: Bottom-right fast SSE chat assistant grounded in real site data (catalog, stores, coupons, reviews, policies, cart, and signed-in user's own orders), with zero voice clutter and max 1 product suggestion card.
+- **Smooth Mobile UX**: 2-column mobile product grids, `content-visibility: auto` lazy sections, zero visible scrollbars while preserving wheel/touch/keyboard scrolling, and custom 404/ErrorBoundary views.
 
-## Server Environment Variables
-- `GEMINI_API_KEY`: Enables the AI Grocery Assistant.
-- `IMGBB_API_KEY`: Enables Store Manager product image uploads (`POST /api/upload`).
-- `STRIPE_SECRET_KEY`: Enables Stripe Checkout payments.
-- `CLIENT_URL` & `SERVER_URL`: Redirect base URLs for payment callbacks.
-- `MONGODB_URI` & `MONGODB_DB_NAME`: Optional MongoDB database persistence.
-- `JWT_SECRET`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Optional auth/OAuth overrides.
+## Environment Variables (`frontend/.env.example`)
+- `VITE_API_BASE_URL` — Leave empty when served from the same origin as Express; set to your deployed backend URL when hosted separately (e.g. `https://api.greenbasket.example`).
+- Never place private API keys (`GEMINI_API_KEY`, `STRIPE_SECRET_KEY`, `IMGBB_API_KEY`, `MONGODB_URI`) in frontend env files.
+
+## Key npm Packages
+- Runtime: `react`, `react-dom`, `react-router-dom`, `lucide-react`, `motion`, `recharts`
+- Dev: `vite`, `@vitejs/plugin-react`, `tailwindcss`, `@tailwindcss/vite`, `autoprefixer`, `typescript`, `@types/react`, `@types/react-dom`
 
 ## Scripts
-- `npm run dev` — Start Express + Vite dev server on port 3000.
-- `npm run build` — Build frontend bundle (`dist/`).
-- `npm run lint` — Type-check the TypeScript frontend.
-- `bun test backend/analytics.test.ts` — Run backend analytics unit tests.
+```bash
+npm run dev       # Run Vite dev server on port 3000
+npm run build     # Build production bundle
+npm run preview   # Preview production build
+npm run lint      # Type-check with tsc
+npm test          # Run pricing & validation unit tests
+```
