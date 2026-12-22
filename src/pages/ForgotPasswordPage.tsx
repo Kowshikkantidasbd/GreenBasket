@@ -11,6 +11,7 @@ export function ForgotPasswordPage() {
 
   const [email, setEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [resetToken, setResetToken] = useState('');
   const [step, setStep] = useState<'verify' | 'reset'>('verify');
   const [loading, setLoading] = useState(false);
 
@@ -26,18 +27,20 @@ export function ForgotPasswordPage() {
 
     try {
       setLoading(true);
-      const res = await apiFetch<{ message: string; canReset?: boolean }>(
+      const res = await apiFetch<{ message: string; canReset?: boolean; resetToken?: string }>(
         '/api/auth/forgot-password',
         {
           method: 'POST',
           body: JSON.stringify({
             email,
             newPassword: step === 'reset' ? newPassword : undefined,
+            resetToken: step === 'reset' ? resetToken : undefined,
           }),
         }
       );
       showToast(res.message, 'success');
-      if (step === 'verify' && res.canReset) {
+      if (step === 'verify' && res.canReset && res.resetToken) {
+        setResetToken(res.resetToken);
         setStep('reset');
       } else if (step === 'reset') {
         navigate('/login');
