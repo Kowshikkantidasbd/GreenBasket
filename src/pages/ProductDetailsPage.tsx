@@ -6,7 +6,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ShoppingBag,
@@ -25,6 +25,7 @@ import {
   X,
   ArrowRight,
   Lock,
+  Zap,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { ProductRecord, ReviewRecord, StoreRecord } from '../types/index.ts';
@@ -50,7 +51,8 @@ interface ProductDetailResponse {
 
 export function ProductDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const { user, openAuthPrompt } = useAuth();
+  const navigate = useNavigate();
+  const { user, redirectToLogin } = useAuth();
   const { addToCart, isInCart, wishlistIds, toggleWishlist } = useCart();
   const { showToast } = useToast();
 
@@ -97,15 +99,26 @@ export function ProductDetailsPage() {
     addToCart(product, qty);
   };
 
+  const handleBuyNow = (product: ProductRecord) => {
+    if (!user) {
+      redirectToLogin();
+      return;
+    }
+    if (product.stock <= 0) {
+      showToast(`${product.name} is currently out of stock.`, 'error');
+      return;
+    }
+    if (!isInCart(product._id)) {
+      const added = addToCart(product, qty);
+      if (!added) return;
+    }
+    navigate('/checkout');
+  };
+
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
-      openAuthPrompt({
-        kind: 'review',
-        title: 'Sign in to write a review',
-        description:
-          'Log in with your customer account to rate freshness, packaging, and delivery quality.',
-      });
+      redirectToLogin();
       return;
     }
     if (!id || !comment.trim()) return;
@@ -364,76 +377,107 @@ export function ProductDetailsPage() {
             </span>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
-            <div className="inline-flex items-center rounded-xl border border-zinc-300 bg-white h-11 shrink-0">
-              <button
-                type="button"
-                aria-label="Decrease quantity"
-                disabled={inCart}
-                onClick={() => setQty((q) => Math.max(1, q - 1))}
-                className="h-full w-10 flex items-center justify-center text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer disabled:cursor-default rounded-l-xl"
-              >
-                <Minus className="h-4 w-4" />
-              </button>
-              <span className="w-9 text-center font-mono text-sm font-semibold tabular-nums">
-                {qty}
-              </span>
-              <button
-                type="button"
-                aria-label="Increase quantity"
-                disabled={inCart}
-                onClick={() => setQty((q) => Math.min(Math.max(1, product.stock), q + 1))}
-                className="h-full w-10 flex items-center justify-center text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer disabled:cursor-default rounded-r-xl"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
+          {/* Clean, balanced purchase controls with Buy Now */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="inline-flex items-center rounded-xl border border-zinc-300 bg-white h-11 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  disabled={inCart}
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="h-full w-10 flex items-center justify-center text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer disabled:cursor-default rounded-l-xl"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="w-9 text-center font-mono text-sm font-semibold tabular-nums">
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  disabled={inCart}
+                  onClick={() => setQty((q) => Math.min(Math.max(1, product.stock), q + 1))}
+                  className="h-full w-10 flex items-center justify-center text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer disabled:cursor-default rounded-r-xl"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <div className="text-right">
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">
+                    Total
+                  </p>
+                  <p className="font-mono text-sm font-semibold text-zinc-900 tabular-nums leading-tight">
+                    {formatCurrency(effectivePrice * qty)}
+                  </p>
+                </div>
+
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  onClick={() => void toggleWishlist(product._id)}
+                  aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
+                  className={`h-11 w-11 rounded-xl border flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
+                    isSaved
+                      ? 'border-red-200 bg-red-50 text-red-600'
+                      : 'border-zinc-300 bg-white text-zinc-700 hover:text-red-600 hover:border-red-200'
+                  }`}
+                >
+                  <Heart className={`h-4 w-4 ${isSaved ? 'fill-red-600 text-red-600' : ''}`} />
+                </motion.button>
+              </div>
             </div>
 
-            <motion.button
-              type="button"
-              whileTap={inCart ? undefined : { scale: 0.97 }}
-              disabled={product.stock <= 0 || inCart}
-              onClick={() => handleAdd(product)}
-              className={`flex-1 min-w-[150px] h-11 inline-flex items-center justify-center gap-2 px-5 rounded-xl text-sm font-semibold transition-colors ${
-                inCart
-                  ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 cursor-default'
-                  : product.stock <= 0
-                  ? 'bg-zinc-200 text-zinc-500 cursor-not-allowed'
-                  : 'bg-emerald-900 text-white hover:bg-emerald-800 cursor-pointer shadow-sm'
-              }`}
-            >
-              {inCart ? (
-                <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  <span>In Cart</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                  <span>{product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}</span>
-                </>
-              )}
-            </motion.button>
+            <div className="grid grid-cols-2 gap-2.5">
+              <motion.button
+                type="button"
+                whileTap={inCart ? undefined : { scale: 0.98 }}
+                disabled={product.stock <= 0 || inCart}
+                onClick={() => handleAdd(product)}
+                className={`h-11 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                  inCart
+                    ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 cursor-default'
+                    : product.stock <= 0
+                    ? 'bg-zinc-100 text-zinc-400 border border-zinc-200 cursor-not-allowed'
+                    : 'bg-white text-emerald-900 border-2 border-emerald-900 hover:bg-emerald-50 cursor-pointer'
+                }`}
+              >
+                {inCart ? (
+                  <>
+                    <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>In Cart</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}</span>
+                  </>
+                )}
+              </motion.button>
 
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              onClick={() => void toggleWishlist(product._id)}
-              aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
-              className={`h-11 w-11 rounded-xl border flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
-                isSaved
-                  ? 'border-red-200 bg-red-50 text-red-600'
-                  : 'border-zinc-300 bg-white text-zinc-700 hover:text-red-600 hover:border-red-200'
-              }`}
-            >
-              <Heart className={`h-4 w-4 ${isSaved ? 'fill-red-600 text-red-600' : ''}`} />
-            </motion.button>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.98 }}
+                disabled={product.stock <= 0}
+                onClick={() => handleBuyNow(product)}
+                className={`h-11 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shadow-sm ${
+                  product.stock <= 0
+                    ? 'bg-zinc-200 text-zinc-500 cursor-not-allowed'
+                    : 'bg-emerald-900 text-white hover:bg-emerald-800 cursor-pointer'
+                }`}
+              >
+                <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Buy Now</span>
+              </motion.button>
+            </div>
           </div>
 
           {store && (
             <Link
               to={`/shop?storeId=${store._id}`}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-[#FAF9F6] hover:border-emerald-300 p-3 transition-colors"
+              className="group flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-xl border border-zinc-200 bg-[#FAF9F6] hover:border-emerald-300 p-3.5 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 {store.coverPhotoUrl || store.logoUrl ? (
@@ -449,15 +493,15 @@ export function ProductDetailsPage() {
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-zinc-900 truncate group-hover:text-emerald-900">
+                  <p className="text-sm font-semibold text-zinc-900 group-hover:text-emerald-900 leading-snug">
                     {store.name}
                   </p>
-                  <p className="text-xs text-zinc-500 truncate">
-                    {store.neighborhood} · ETA {store.deliveryEta} · ★ {store.rating.toFixed(1)}
+                  <p className="text-xs text-zinc-500 leading-snug mt-0.5">
+                    {store.neighborhood} · {store.deliveryEta} · ★ {store.rating.toFixed(1)}
                   </p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-900 whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center justify-end gap-1 text-xs font-semibold text-emerald-900 whitespace-nowrap shrink-0 pt-2 sm:pt-0 border-t border-zinc-200/70 sm:border-t-0">
                 <span>Visit Store</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
@@ -556,14 +600,7 @@ export function ProductDetailsPage() {
                 </p>
                 <button
                   type="button"
-                  onClick={() =>
-                    openAuthPrompt({
-                      kind: 'review',
-                      title: 'Sign in to write a review',
-                      description:
-                        'Please log in or create an account to post a verified buyer review.',
-                    })
-                  }
+                  onClick={() => redirectToLogin()}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 cursor-pointer"
                 >
                   <span>Sign In to Review</span>
@@ -592,7 +629,7 @@ export function ProductDetailsPage() {
               View All Groceries
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
             {relatedProducts.map((rel) => (
               <ProductCard key={rel._id} product={rel} />
             ))}
