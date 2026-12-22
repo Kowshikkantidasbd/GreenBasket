@@ -28,7 +28,7 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const { user, openAuthPrompt } = useAuth();
+  const { user, redirectToLogin } = useAuth();
   const { showToast } = useToast();
   const [items, setItems] = useState<CartItem[]>([]);
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
@@ -99,12 +99,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addToCart = useCallback(
     (product: ProductRecord, quantity = 1): boolean => {
       if (!user) {
-        openAuthPrompt({
-          kind: 'cart',
-          title: 'Sign in to add to cart',
-          description:
-            'Please log in or create a GreenBasket account to add groceries to your basket and check out.',
-        });
+        redirectToLogin();
         return false;
       }
       if (product.stock <= 0) {
@@ -135,7 +130,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       showToast(`Added ${product.name} to cart.`, 'success');
       return true;
     },
-    [openAuthPrompt, showToast, syncServerCart, user]
+    [redirectToLogin, showToast, syncServerCart, user]
   );
 
   const updateQuantity = useCallback(
@@ -179,12 +174,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const toggleWishlist = useCallback(
     async (productId: string) => {
       if (!user) {
-        openAuthPrompt({
-          kind: 'wishlist',
-          title: 'Sign in to save favorites',
-          description:
-            'Please log in or create a free GreenBasket account to save items to your wishlist.',
-        });
+        redirectToLogin();
         return;
       }
       try {
@@ -198,7 +188,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         showToast((err as Error).message || 'Could not update wishlist.', 'error');
       }
     },
-    [openAuthPrompt, showToast, user]
+    [redirectToLogin, showToast, user]
   );
 
   const totals = useMemo(() => calculateOrderTotals({ items }), [items]);
