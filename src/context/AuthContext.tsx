@@ -9,7 +9,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PublicUser, UserRole } from '../types/index.ts';
-import { apiFetch, setInMemoryToken } from '../lib/api.ts';
+import { apiFetch, resolveApiUrl, setInMemoryToken } from '../lib/api.ts';
 
 interface AuthContextValue {
   user: PublicUser | null;
@@ -178,8 +178,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
           };
 
+          const allowedOrigins = new Set<string>([window.location.origin]);
+          try {
+            const apiBase = resolveApiUrl('');
+            if (apiBase) {
+              allowedOrigins.add(new URL(apiBase).origin);
+            }
+          } catch {
+            // Ignore malformed VITE_API_BASE_URL
+          }
+
           const handleMessage = (event: MessageEvent) => {
-            if (event.origin !== window.location.origin) return;
+            if (!allowedOrigins.has(event.origin)) return;
             if (event.source !== popup) return;
             if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
               if (settled) return;
