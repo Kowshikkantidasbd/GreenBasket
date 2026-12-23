@@ -117,8 +117,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const googleLogin = useCallback(
     async (payload?: { name?: string; email?: string; role?: 'customer' | 'manager' }) => {
       const role = payload?.role === 'manager' ? 'manager' : 'customer';
+      const apiBase = resolveApiUrl('');
+      const originParam = !apiBase
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : '';
       const res = await apiFetch<{ url?: string; message?: string }>(
-        `/api/auth/google/url?role=${encodeURIComponent(role)}`
+        `/api/auth/google/url?role=${encodeURIComponent(role)}${originParam}`
       );
       if (!res.url) {
         throw new Error(
@@ -197,6 +201,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             if (settled) return;
             settled = true;
             cleanup();
+            if (typeof event.data.token === 'string' && event.data.token) {
+              setInMemoryToken(event.data.token);
+            }
             void finishWithBootstrap(false);
           } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
             if (settled) return;
