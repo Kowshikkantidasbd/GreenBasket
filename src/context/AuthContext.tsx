@@ -26,8 +26,7 @@ interface AuthContextValue {
     password: string;
     role: 'customer' | 'manager';
     storeName?: string;
-  }) => Promise<void>;
-  demoLogin: (role: 'customer' | 'manager') => Promise<PublicUser>;
+  }) => Promise<PublicUser>;
   googleLogin: (payload?: { name?: string; email?: string; role?: 'customer' | 'manager' }) => Promise<PublicUser | null>;
   claimAdmin: (payload: { name: string; email: string; password: string }) => Promise<PublicUser>;
   logout: () => Promise<void>;
@@ -96,47 +95,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       role: 'customer' | 'manager';
       storeName?: string;
     }) => {
-      await apiFetch('/api/auth/register', {
+      const res = await apiFetch<{ user: PublicUser; token: string }>('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      setInMemoryToken(res.token);
+      setUser(res.user);
+      return res.user;
     },
     []
   );
 
-  const demoLogin = useCallback(async (role: 'customer' | 'manager') => {
-    const res = await apiFetch<{ user: PublicUser; token: string }>('/api/auth/demo-login', {
-      method: 'POST',
-      body: JSON.stringify({ role }),
-    });
-    setInMemoryToken(res.token);
-    setUser(res.user);
-    return res.user;
-  }, []);
-
   const googleLogin = useCallback(
     async (payload?: { name?: string; email?: string; role?: 'customer' | 'manager' }) => {
       const role = payload?.role === 'manager' ? 'manager' : 'customer';
-      const apiBase = resolveApiUrl('');
-      const originParam = !apiBase
-        ? `&origin=${encodeURIComponent(window.location.origin)}`
-        : '';
-      const res = await apiFetch<{ url?: string; message?: string }>(
-        `/api/auth/google/url?role=${encodeURIComponent(role)}${originParam}`
+      const startUrl = resolveApiUrl(
+        `/api/auth/google/start?role=${encodeURIComponent(role)}&openerOrigin=${encodeURIComponent(window.location.origin)}`
       );
-      if (!res.url) {
-        throw new Error(
-          res.message ||
-            'Real Google Sign-In is not configured on the server yet. Please try again later.'
-        );
-      }
+      const expectedPopupOrigin = new URL(startUrl, window.location.origin).origin;
 
       const width = 520;
       const height = 640;
       const left = window.screenX + Math.max(0, (window.outerWidth - width) / 2);
       const top = window.screenY + Math.max(0, (window.outerHeight - height) / 2);
       const popup = window.open(
-        res.url,
+        startUrl,
         'greenbasket_google_oauth',
         `width=${width},height=${height},left=${Math.round(left)},top=${Math.round(top)},scrollbars=yes,resizable=yes`
       );
@@ -184,25 +167,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         };
 
-        const allowedOrigins = new Set<string>([window.location.origin]);
-        try {
-          const apiBase = resolveApiUrl('');
-          if (apiBase) {
-            allowedOrigins.add(new URL(apiBase).origin);
-          }
-        } catch {
-          // Ignore malformed VITE_API_BASE_URL
-        }
-
         const handleMessage = (event: MessageEvent) => {
-          if (!allowedOrigins.has(event.origin)) return;
+          if (event.origin !== expectedPopupOrigin && event.origin !== window.location.origin) {
+            return;
+          }
           if (event.source !== popup) return;
           if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
             if (settled) return;
             settled = true;
             cleanup();
-            if (typeof event.data.token === 'string' && event.data.token) {
-              setInMemoryToken(event.data.token);
+            const token = typeof event.data?.token === 'string' ? event.data.token : '';
+            const passedUser = event.data?.user as PublicUser | undefined;
+            if (token) {
+              setInMemoryToken(token);
+            }
+            if (passedUser && passedUser._id && passedUser.email) {
+              setUser(passedUser);
+              setGoogleOAuthConfigured(true);
+              resolve(passedUser);
+              return;
             }
             void finishWithBootstrap(false);
           } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
@@ -279,7 +262,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         refreshAuth,
         login,
         register,
-        demoLogin,
         googleLogin,
         claimAdmin,
         logout,

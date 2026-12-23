@@ -4,16 +4,14 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-const FRONTEND_DIR = import.meta.dirname;
-
 export default defineConfig(() => {
   const outDir =
     process.env.VERCEL === '1'
-      ? path.resolve(FRONTEND_DIR, 'dist')
-      : path.resolve(FRONTEND_DIR, '../dist');
+      ? path.resolve(__dirname, 'dist')
+      : path.resolve(__dirname, '../dist');
 
   return {
-    root: FRONTEND_DIR,
+    root: path.resolve(__dirname),
     build: {
       outDir,
       emptyOutDir: true,
@@ -31,7 +29,7 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const srcAssets = path.resolve(FRONTEND_DIR, 'src/assets');
+          const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(outDir, 'src/assets');
           if (fs.existsSync(outDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -47,7 +45,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(FRONTEND_DIR, '..'),
+        '@': path.resolve(__dirname, '..'),
       },
     },
     server: {

@@ -22,36 +22,73 @@ export function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errs: string[] = [];
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPhoto = photoUrl.trim();
+    const cleanStore = storeName.trim();
+
+    if (cleanName.length < 2) {
+      errs.push('Full name must be at least 2 characters.');
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      errs.push('Please enter a valid email address.');
+    }
+    if (cleanPhoto) {
+      try {
+        const parsed = new URL(cleanPhoto);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          errs.push('Photo URL must start with http:// or https://.');
+        }
+      } catch {
+        errs.push('Photo URL must be a valid web link (e.g. https://...).');
+      }
+    }
+    if (role === 'manager' && cleanStore.length < 2) {
+      errs.push('Please enter your Store Name (at least 2 characters).');
+    }
+
     const check = validatePassword(password);
     if (!check.valid) {
       setPasswordErrors(check.errors);
-      setFormErrors([]);
+    } else {
+      setPasswordErrors([]);
+    }
+
+    if (errs.length > 0 || !check.valid) {
+      setFormErrors(errs);
       return;
     }
+
     setPasswordErrors([]);
     setFormErrors([]);
 
     try {
       setSubmitting(true);
-      await register({
-        name,
-        email,
-        photoUrl,
+      const user = await register({
+        name: cleanName,
+        email: cleanEmail,
+        photoUrl: cleanPhoto,
         password,
         role,
-        storeName: role === 'manager' ? storeName : undefined,
+        storeName: role === 'manager' ? cleanStore : undefined,
       });
-      showToast('Account created! Please log in with your credentials.', 'success');
-      navigate('/login');
+      showToast(
+        `Welcome, ${user.name}! Your ${user.role === 'manager' ? 'Store Manager' : 'Customer'} account is ready.`,
+        'success'
+      );
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       const msg = (err as Error).message || 'Registration failed.';
       setFormErrors([msg]);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleGoogleRegister = async () => {
+    setFormErrors([]);
     try {
       setSubmitting(true);
       const user = await googleLogin({ role });
@@ -60,14 +97,16 @@ export function RegisterPage() {
         navigate('/dashboard');
       }
     } catch (err) {
-      showToast((err as Error).message || 'Google sign-in failed.', 'error');
+      const msg = (err as Error).message || 'Google sign-in failed.';
+      setFormErrors([msg]);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:py-8 overflow-hidden no-scrollbar">
+    <section className="relative w-full min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:py-8 overflow-x-hidden no-scrollbar">
       {/* Atmospheric Market Background */}
       <img
         src="/src/assets/images/hero_dairy_bakery_1797496520812.jpg"
@@ -100,7 +139,7 @@ export function RegisterPage() {
         </Link>
       </div>
 
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/60 bg-white/95 backdrop-blur-md p-5 sm:p-6 space-y-3 shadow-2xl">
+      <div className="relative z-10 mx-auto w-full max-w-md rounded-2xl border border-white/60 bg-white/95 backdrop-blur-md p-5 sm:p-6 space-y-3 shadow-2xl">
         {/* Card Close Button */}
         <Link
           to="/"
@@ -121,7 +160,7 @@ export function RegisterPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-2.5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
           <div>
             <label htmlFor="reg-name" className="block text-xs font-medium text-zinc-700 mb-1">
               Full Name
@@ -131,8 +170,11 @@ export function RegisterPage() {
               type="text"
               required
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Amina Chowdhury"
+              onChange={(e) => {
+                setName(e.target.value);
+                if (formErrors.length > 0) setFormErrors([]);
+              }}
+              placeholder="Your full name"
               className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-800"
             />
           </div>

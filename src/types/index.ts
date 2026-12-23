@@ -27,6 +27,7 @@ export interface UserRecord {
   phone?: string;
   address?: string;
   createdAt: string;
+  lastLoginAt?: string;
 }
 
 export interface PublicUser {
@@ -42,6 +43,7 @@ export interface PublicUser {
   phone?: string;
   address?: string;
   createdAt: string;
+  lastLoginAt?: string;
 }
 
 export interface StoreRecord {

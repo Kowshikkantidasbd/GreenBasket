@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Loader2, Shield, UserCheck, Store, Leaf, X } from 'lucide-react';
+import { Loader2, Shield, Leaf, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useToast } from '../context/ToastContext.tsx';
 import { validatePassword } from '../lib/pricing.ts';
 
 export function LoginPage() {
-  const { login, demoLogin, googleLogin, claimAdmin, adminClaimed } = useAuth();
+  const { login, googleLogin, claimAdmin, adminClaimed } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,20 +40,8 @@ export function LoginPage() {
     }
   };
 
-  const handleDemo = async (role: 'customer' | 'manager') => {
-    try {
-      setSubmitting(true);
-      const user = await demoLogin(role);
-      showToast(`Signed in as ${user.name} (${role}).`, 'success');
-      navigate(redirectTo, { replace: true });
-    } catch (err) {
-      showToast((err as Error).message || 'Demo login failed.', 'error');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const handleGoogleLogin = async () => {
+    setFormError('');
     try {
       setSubmitting(true);
       const user = await googleLogin({ role: 'customer' });
@@ -62,7 +50,9 @@ export function LoginPage() {
         navigate(redirectTo, { replace: true });
       }
     } catch (err) {
-      showToast((err as Error).message || 'Google login failed.', 'error');
+      const msg = (err as Error).message || 'Google login failed.';
+      setFormError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -92,7 +82,7 @@ export function LoginPage() {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:py-8 overflow-hidden no-scrollbar">
+    <section className="relative w-full min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:py-8 overflow-x-hidden no-scrollbar">
       {/* Atmospheric Market Background */}
       <img
         src="/src/assets/images/hero_fresh_harvest_1797496521078.jpg"
@@ -125,7 +115,7 @@ export function LoginPage() {
         </Link>
       </div>
 
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/60 bg-white/95 backdrop-blur-md p-5 sm:p-6 space-y-3.5 shadow-2xl">
+      <div className="relative z-10 mx-auto w-full max-w-md rounded-2xl border border-white/60 bg-white/95 backdrop-blur-md p-5 sm:p-6 space-y-3.5 shadow-2xl">
         {/* Card Close Button */}
         <Link
           to="/"
@@ -239,31 +229,6 @@ export function LoginPage() {
           </svg>
           <span>Continue with Google</span>
         </button>
-
-        {/* Quick Demo Access */}
-        <div className="pt-2 border-t border-zinc-100 space-y-1.5">
-          <p className="text-[11px] font-medium text-zinc-500">Quick Preview Access</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => void handleDemo('customer')}
-              disabled={submitting}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 bg-[#FAF9F6] text-xs font-medium text-zinc-800 hover:border-emerald-700 cursor-pointer"
-            >
-              <UserCheck className="h-3.5 w-3.5 text-emerald-800" />
-              <span>Demo Customer</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleDemo('manager')}
-              disabled={submitting}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 bg-[#FAF9F6] text-xs font-medium text-zinc-800 hover:border-emerald-700 cursor-pointer"
-            >
-              <Store className="h-3.5 w-3.5 text-emerald-800" />
-              <span>Demo Store Manager</span>
-            </button>
-          </div>
-        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-zinc-600">
           <span>
