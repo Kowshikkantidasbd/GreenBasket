@@ -117,114 +117,107 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const googleLogin = useCallback(
     async (payload?: { name?: string; email?: string; role?: 'customer' | 'manager' }) => {
       const role = payload?.role === 'manager' ? 'manager' : 'customer';
-      if (googleOAuthConfigured) {
-        const res = await apiFetch<{ url?: string; message?: string }>(
-          `/api/auth/google/url?role=${encodeURIComponent(role)}`
+      const res = await apiFetch<{ url?: string; message?: string }>(
+        `/api/auth/google/url?role=${encodeURIComponent(role)}`
+      );
+      if (!res.url) {
+        throw new Error(
+          res.message ||
+            'Real Google Sign-In is not configured on the server yet. Please try again later.'
         );
-        if (!res.url) {
-          throw new Error(res.message || 'Could not start Google Sign-In.');
-        }
-
-        const width = 520;
-        const height = 640;
-        const left = window.screenX + Math.max(0, (window.outerWidth - width) / 2);
-        const top = window.screenY + Math.max(0, (window.outerHeight - height) / 2);
-        const popup = window.open(
-          res.url,
-          'greenbasket_google_oauth',
-          `width=${width},height=${height},left=${Math.round(left)},top=${Math.round(top)},scrollbars=yes,resizable=yes`
-        );
-
-        if (!popup) {
-          throw new Error('Please allow popups for this site to sign in with Google.');
-        }
-
-        return await new Promise<PublicUser | null>((resolve, reject) => {
-          let settled = false;
-          let pollTimer: number | null = null;
-
-          const cleanup = () => {
-            window.removeEventListener('message', handleMessage);
-            if (pollTimer !== null) {
-              window.clearInterval(pollTimer);
-              pollTimer = null;
-            }
-          };
-
-          const finishWithBootstrap = async (silentIfMissing: boolean) => {
-            try {
-              const boot = await apiFetch<{
-                user: PublicUser | null;
-                adminClaimed: boolean;
-                googleOAuthConfigured: boolean;
-              }>('/api/auth/bootstrap');
-              setAdminClaimed(Boolean(boot.adminClaimed));
-              setGoogleOAuthConfigured(Boolean(boot.googleOAuthConfigured));
-              if (boot.user) {
-                setUser(boot.user);
-                resolve(boot.user);
-              } else if (silentIfMissing) {
-                resolve(null);
-              } else {
-                reject(
-                  new Error(
-                    'Google sign-in completed, but session cookies were blocked by your browser. Please allow third-party cookies or open the app directly.'
-                  )
-                );
-              }
-            } catch (err) {
-              if (silentIfMissing) resolve(null);
-              else reject(err);
-            }
-          };
-
-          const allowedOrigins = new Set<string>([window.location.origin]);
-          try {
-            const apiBase = resolveApiUrl('');
-            if (apiBase) {
-              allowedOrigins.add(new URL(apiBase).origin);
-            }
-          } catch {
-            // Ignore malformed VITE_API_BASE_URL
-          }
-
-          const handleMessage = (event: MessageEvent) => {
-            if (!allowedOrigins.has(event.origin)) return;
-            if (event.source !== popup) return;
-            if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
-              if (settled) return;
-              settled = true;
-              cleanup();
-              void finishWithBootstrap(false);
-            } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
-              if (settled) return;
-              settled = true;
-              cleanup();
-              reject(new Error(event.data?.error || 'Google sign-in failed.'));
-            }
-          };
-
-          window.addEventListener('message', handleMessage);
-
-          // Handle manual popup close or strict COOP severing window.opener
-          pollTimer = window.setInterval(() => {
-            if (!popup.closed || settled) return;
-            settled = true;
-            cleanup();
-            void finishWithBootstrap(true);
-          }, 450);
-        });
       }
 
-      const res = await apiFetch<{ user: PublicUser; token: string }>('/api/auth/google', {
-        method: 'POST',
-        body: JSON.stringify(payload ?? {}),
+      const width = 520;
+      const height = 640;
+      const left = window.screenX + Math.max(0, (window.outerWidth - width) / 2);
+      const top = window.screenY + Math.max(0, (window.outerHeight - height) / 2);
+      const popup = window.open(
+        res.url,
+        'greenbasket_google_oauth',
+        `width=${width},height=${height},left=${Math.round(left)},top=${Math.round(top)},scrollbars=yes,resizable=yes`
+      );
+
+      if (!popup) {
+        throw new Error('Please allow popups for this site to sign in with Google.');
+      }
+
+      return await new Promise<PublicUser | null>((resolve, reject) => {
+        let settled = false;
+        let pollTimer: number | null = null;
+
+        const cleanup = () => {
+          window.removeEventListener('message', handleMessage);
+          if (pollTimer !== null) {
+            window.clearInterval(pollTimer);
+            pollTimer = null;
+          }
+        };
+
+        const finishWithBootstrap = async (silentIfMissing: boolean) => {
+          try {
+            const boot = await apiFetch<{
+              user: PublicUser | null;
+              adminClaimed: boolean;
+              googleOAuthConfigured: boolean;
+            }>('/api/auth/bootstrap');
+            setAdminClaimed(Boolean(boot.adminClaimed));
+            setGoogleOAuthConfigured(Boolean(boot.googleOAuthConfigured));
+            if (boot.user) {
+              setUser(boot.user);
+              resolve(boot.user);
+            } else if (silentIfMissing) {
+              resolve(null);
+            } else {
+              reject(
+                new Error(
+                  'Google sign-in completed, but session cookies were blocked by your browser. Please allow third-party cookies or open the app directly.'
+                )
+              );
+            }
+          } catch (err) {
+            if (silentIfMissing) resolve(null);
+            else reject(err);
+          }
+        };
+
+        const allowedOrigins = new Set<string>([window.location.origin]);
+        try {
+          const apiBase = resolveApiUrl('');
+          if (apiBase) {
+            allowedOrigins.add(new URL(apiBase).origin);
+          }
+        } catch {
+          // Ignore malformed VITE_API_BASE_URL
+        }
+
+        const handleMessage = (event: MessageEvent) => {
+          if (!allowedOrigins.has(event.origin)) return;
+          if (event.source !== popup) return;
+          if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            void finishWithBootstrap(false);
+          } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error(event.data?.error || 'Google sign-in failed.'));
+          }
+        };
+
+        window.addEventListener('message', handleMessage);
+
+        // Handle manual popup close or strict COOP severing window.opener
+        pollTimer = window.setInterval(() => {
+          if (!popup.closed || settled) return;
+          settled = true;
+          cleanup();
+          void finishWithBootstrap(true);
+        }, 450);
       });
-      setInMemoryToken(res.token);
-      setUser(res.user);
-      return res.user;
     },
-    [googleOAuthConfigured]
+    []
   );
 
   const claimAdmin = useCallback(
