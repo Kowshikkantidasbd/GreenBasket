@@ -45,7 +45,7 @@ function LayoutChrome({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-zinc-900">
       {!isAuthPage && <Navbar />}
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 w-full">{children}</main>
       {!isAuthPage && <Footer />}
 
       {!isAuthPage && !aiOpen && (
