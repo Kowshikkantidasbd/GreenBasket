@@ -8,12 +8,13 @@
 
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
-import { MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
-import { AuthProvider } from '../context/AuthContext.tsx';
+import { AuthProvider, useAuth } from '../context/AuthContext.tsx';
 import { CartProvider } from '../context/CartContext.tsx';
-import { ToastProvider } from '../context/ToastContext.tsx';
+import { ToastProvider, useToast } from '../context/ToastContext.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
+import { FullScreenLoader } from '../components/LoadingSkeletons.tsx';
 import { Navbar } from '../components/Navbar.tsx';
 import { Footer } from '../components/Footer.tsx';
 
@@ -23,10 +24,26 @@ const loadAiDrawer = () =>
 const AiAssistantDrawer = lazy(loadAiDrawer);
 
 function LayoutChrome({ children }: { children: React.ReactNode }) {
+  const { user, authLoading } = useAuth();
+  const { bindNotificationUser } = useToast();
   const location = useLocation();
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
   const [aiOpen, setAiOpen] = useState(false);
   const [hasOpenedAi, setHasOpenedAi] = useState(false);
+  const [bootFinished, setBootFinished] = useState(false);
+
+  useEffect(() => {
+    bindNotificationUser(user?._id ?? null);
+  }, [user?._id, bindNotificationUser]);
+
+  useEffect(() => {
+    if (!authLoading) {
+      setBootFinished(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setBootFinished(true), 2200);
+    return () => window.clearTimeout(timer);
+  }, [authLoading]);
 
   useEffect(() => {
     const handleOpenAi = () => {
@@ -44,6 +61,19 @@ function LayoutChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-zinc-900">
+      <AnimatePresence>
+        {!bootFinished && (
+          <motion.div
+            key="initial-loader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-0 z-[70]"
+          >
+            <FullScreenLoader overlay label="Preparing fresh local stores..." />
+          </motion.div>
+        )}
+      </AnimatePresence>
       {!isAuthPage && <Navbar />}
       <main className="flex-1 w-full">{children}</main>
       {!isAuthPage && <Footer />}
