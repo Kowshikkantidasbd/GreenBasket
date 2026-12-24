@@ -11,6 +11,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, XCircle, AlertTriangle, ArrowRight, RotateCcw } from 'lucide-react';
 import { apiFetch } from '../lib/api.ts';
 import { useCart } from '../context/CartContext.tsx';
+import { PageActionBar } from '../components/PageActionBar.tsx';
 import type { OrderRecord, TransactionRecord } from '../types/index.ts';
 
 interface PaymentResultPageProps {
@@ -83,7 +84,8 @@ export function PaymentResultPage({ mode }: PaymentResultPageProps) {
   const paidTimestamp = transaction?.paidAt || order?.paidAt;
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-12 sm:py-16">
+    <div className="max-w-xl mx-auto px-4 py-6 sm:py-10">
+      <PageActionBar backLabel="Back to Home" backTo="/" className="mb-4" />
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-10 text-center space-y-5">
         {isSuccess ? (
           <CheckCircle2 className="h-12 w-12 text-emerald-700 mx-auto" aria-hidden="true" />

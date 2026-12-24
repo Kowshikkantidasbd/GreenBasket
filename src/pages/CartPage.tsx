@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext.tsx';
 import { formatCurrency, FREE_DELIVERY_THRESHOLD } from '../lib/pricing.ts';
+import { PageActionBar } from '../components/PageActionBar.tsx';
 
 export function CartPage() {
   const { items, totals, updateQuantity, removeFromCart } = useCart();
@@ -9,8 +10,9 @@ export function CartPage() {
   const remainingForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - totals.subtotal);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-      <div className="border-b border-zinc-200 pb-6 flex items-end justify-between gap-4">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+      <PageActionBar backLabel="Back to Shop" backTo="/shop" showCart={false} />
+      <div className="border-b border-zinc-200 pb-5 sm:pb-6 flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-emerald-800 mb-1.5">My Cart</p>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-zinc-900">

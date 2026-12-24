@@ -15,6 +15,7 @@ import { useToast } from '../context/ToastContext.tsx';
 import { apiFetch } from '../lib/api.ts';
 import { calculateOrderTotals, formatCurrency } from '../lib/pricing.ts';
 import type { CouponRecord, PaymentMethod } from '../types/index.ts';
+import { PageActionBar } from '../components/PageActionBar.tsx';
 
 interface PaymentConfig {
   imgbbConfigured: boolean;
@@ -136,8 +137,9 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-      <div className="border-b border-zinc-200 pb-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+      <PageActionBar backLabel="Back to Cart" backTo="/cart" />
+      <div className="border-b border-zinc-200 pb-5 sm:pb-6">
         <p className="text-xs font-medium text-emerald-800 mb-1.5">Secure Checkout</p>
         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-zinc-900">
           Delivery & Payment Details

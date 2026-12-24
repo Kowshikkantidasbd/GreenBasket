@@ -6,6 +6,7 @@ import { apiFetch } from '../lib/api.ts';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { ProductCardSkeleton } from '../components/LoadingSkeletons.tsx';
 import { useCart } from '../context/CartContext.tsx';
+import { PageActionBar } from '../components/PageActionBar.tsx';
 
 export function WishlistPage() {
   const { wishlistIds } = useCart();
@@ -29,8 +30,9 @@ export function WishlistPage() {
   }, [wishlistIds]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-      <div className="border-b border-zinc-200 pb-6 flex items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+      <PageActionBar backLabel="Back to Shop" backTo="/shop" />
+      <div className="border-b border-zinc-200 pb-5 sm:pb-6 flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-emerald-800 mb-1.5">Saved Favorites</p>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-zinc-900">My Grocery Wishlist</h1>
