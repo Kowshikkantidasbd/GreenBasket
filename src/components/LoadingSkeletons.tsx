@@ -1,24 +1,36 @@
 import { Leaf } from 'lucide-react';
 
-export function FullScreenLoader({ label = 'Loading GreenBasket...' }: { label?: string }) {
+export function FullScreenLoader({
+  label = 'Loading GreenBasket...',
+  overlay = false,
+}: {
+  label?: string;
+  overlay?: boolean;
+}) {
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6] px-6 text-center"
+      className={`${
+        overlay ? 'fixed inset-0 z-[70]' : 'min-h-screen'
+      } flex flex-col items-center justify-center bg-[#FAF9F6] px-6 text-center`}
       role="status"
       aria-live="polite"
     >
-      <div className="flex items-center gap-2.5 mb-4">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-900 text-white">
-          <Leaf className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <span className="font-display text-2xl font-semibold tracking-tight text-zinc-900">
-          GreenBasket
+      <div className="relative mb-5 flex items-center justify-center">
+        <span
+          className="absolute h-16 w-16 rounded-2xl border border-emerald-800/15 animate-ping"
+          aria-hidden="true"
+        />
+        <span className="relative inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-900 text-white shadow-lg shadow-emerald-950/20">
+          <Leaf className="h-7 w-7" strokeWidth={2.1} aria-hidden="true" />
         </span>
       </div>
-      <div className="w-44 h-1 rounded-full bg-zinc-200 overflow-hidden mb-3">
-        <div className="h-full w-1/2 bg-emerald-800 animate-pulse rounded-full" />
+      <p className="font-display text-2xl font-semibold tracking-tight text-zinc-900 mb-4">
+        GreenBasket
+      </p>
+      <div className="relative w-48 h-1.5 rounded-full bg-zinc-200/90 overflow-hidden mb-3">
+        <div className="h-full w-1/2 bg-gradient-to-r from-emerald-900 via-emerald-600 to-emerald-900 rounded-full animate-pulse" />
       </div>
-      <p className="text-sm text-zinc-500">{label}</p>
+      <p className="text-xs font-medium text-zinc-500">{label}</p>
     </div>
   );
 }
