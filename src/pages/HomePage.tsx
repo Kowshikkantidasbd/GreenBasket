@@ -14,28 +14,22 @@ import {
   ShieldCheck,
   Truck,
   BadgePercent,
-  Check,
   Sprout,
   Store as StoreIcon,
   MapPin,
   Star,
   Clock,
-  ShoppingBag,
 } from 'lucide-react';
 import type { ProductRecord, StoreRecord } from '../types/index.ts';
 import { apiFetch } from '../lib/api.ts';
-import { formatCurrency, getDiscountPercent, getEffectiveUnitPrice } from '../lib/pricing.ts';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { ProductCardSkeleton } from '../components/LoadingSkeletons.tsx';
-import { useCart } from '../context/CartContext.tsx';
 
 const HERO_SLIDES = [
   {
     id: 'slide-1',
-    kicker: 'Morning Harvest · Direct From Local Growers',
-    heading: 'Crisp produce and daily essentials, delivered fresh to your door.',
-    description:
-      'Shop curated neighborhood stores with transparent farm pricing, real-time stock checks, and same-day doorstep delivery.',
+    kicker: 'Local Harvest',
+    heading: 'Fresh groceries, delivered today.',
     ctaLabel: 'Shop Now',
     ctaTo: '/shop',
     imageUrl: '/src/assets/images/hero_fresh_harvest_1797496521078.jpg',
@@ -43,10 +37,8 @@ const HERO_SLIDES = [
   },
   {
     id: 'slide-2',
-    kicker: 'Valley Creamery & Hearth Bakery',
-    heading: 'Pasture-raised dairy and slow-fermented sourdough every morning.',
-    description:
-      'Explore glass-bottled milk, farmstead butter, and warm artisan loaves baked before sunrise by local craft makers.',
+    kicker: 'Daily Bakery',
+    heading: 'Morning dairy & warm sourdough.',
     ctaLabel: 'Shop Now',
     ctaTo: '/shop?category=Dairy+%26+Eggs',
     imageUrl: '/src/assets/images/hero_dairy_bakery_1797496520812.jpg',
@@ -54,10 +46,8 @@ const HERO_SLIDES = [
   },
   {
     id: 'slide-3',
-    kicker: 'Smart Pantry & Express Checkout',
-    heading: 'Plan weekly baskets in minutes with AI-guided grocery picks.',
-    description:
-      'Compare store offers, apply instant discounts, and check out seamlessly via Cash on Delivery or Stripe.',
+    kicker: 'Weekly Deals',
+    heading: 'Smart savings, fast checkout.',
     ctaLabel: 'Shop Now',
     ctaTo: '/shop?discountedOnly=true',
     imageUrl: '/src/assets/images/hero_pantry_express_1797496520263.jpg',
@@ -122,7 +112,6 @@ interface HomeCatalogCache {
 let homeCatalogCache: HomeCatalogCache | null = null;
 
 export function HomePage() {
-  const { addToCart, isInCart } = useCart();
   const [slideIndex, setSlideIndex] = useState(0);
   const [featuredProducts, setFeaturedProducts] = useState<ProductRecord[]>(
     () => homeCatalogCache?.featuredProducts ?? []
@@ -133,10 +122,6 @@ export function HomePage() {
   const [stores, setStores] = useState<StoreRecord[]>(() => homeCatalogCache?.stores ?? []);
   const [loading, setLoading] = useState(() => homeCatalogCache === null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const handleAddOffer = (offer: ProductRecord) => {
-    addToCart(offer, 1);
-  };
 
   useEffect(() => {
     const preloadTimer = window.setTimeout(() => {
@@ -197,7 +182,7 @@ export function HomePage() {
     <div className="space-y-9 sm:space-y-16 lg:space-y-20 pb-4">
       {/* 1. Seamless Auto-Crossfading Hero Banner (no visible dots or abrupt swaps) */}
       <section aria-label="Featured Grocery Campaigns" className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-6">
-        <div className="relative rounded-2xl overflow-hidden border border-zinc-200 bg-[#1B2A22] min-h-[218px] sm:min-h-[420px] lg:min-h-[500px] shadow-sm">
+        <div className="relative rounded-2xl overflow-hidden border border-zinc-200 bg-[#1B2A22] min-h-[200px] sm:min-h-[280px] md:min-h-[320px] lg:min-h-[420px] shadow-sm">
           {HERO_SLIDES.map((slide, idx) => {
             const isActive = idx === slideIndex;
             return (
@@ -217,37 +202,34 @@ export function HomePage() {
                   referrerPolicy="no-referrer"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
-                {/* Stronger mobile scrim keeps white headline crisp over bright package labels */}
+                {/* Scrim keeps short white headline crisp over photography */}
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-emerald-950/92 via-emerald-950/50 to-emerald-950/10 sm:from-zinc-950/80 sm:via-zinc-950/28 sm:to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-emerald-950/88 via-emerald-950/38 to-transparent sm:from-zinc-950/76 sm:via-zinc-950/24 sm:to-transparent"
                   aria-hidden="true"
                 />
                 <div
-                  className="hidden sm:block absolute inset-0 bg-gradient-to-r from-zinc-950/78 via-zinc-950/42 to-zinc-950/10"
+                  className="hidden sm:block absolute inset-0 bg-gradient-to-r from-zinc-950/68 via-zinc-950/28 to-transparent"
                   aria-hidden="true"
                 />
 
-                <div className="relative z-10 w-full p-4 sm:p-10 lg:p-14">
-                  <div className="max-w-2xl text-white">
-                    <p className="hidden sm:block text-xs font-medium text-emerald-200 mb-3 tracking-wide">
+                <div className="relative z-10 w-full p-4 sm:p-7 md:p-9 lg:p-14">
+                  <div className="max-w-lg text-white">
+                    <p className="text-[11px] sm:text-xs font-medium text-emerald-200 mb-1 sm:mb-2 tracking-wide">
                       {slide.kicker}
                     </p>
                     {idx === 0 ? (
-                      <h1 className="font-display text-[20px] sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.18] text-balance mb-3 sm:mb-4 drop-shadow-sm line-clamp-2 sm:line-clamp-none">
+                      <h1 className="font-display text-[20px] sm:text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.15] text-balance mb-3 sm:mb-5 drop-shadow-sm">
                         {slide.heading}
                       </h1>
                     ) : (
-                      <p className="font-display text-[20px] sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.18] text-balance mb-3 sm:mb-4 drop-shadow-sm line-clamp-2 sm:line-clamp-none">
+                      <p className="font-display text-[20px] sm:text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.15] text-balance mb-3 sm:mb-5 drop-shadow-sm">
                         {slide.heading}
                       </p>
                     )}
-                    <p className="hidden sm:block text-base text-zinc-100 leading-relaxed max-w-xl mb-6">
-                      {slide.description}
-                    </p>
                     <Link
                       to={slide.ctaTo}
                       tabIndex={isActive ? 0 : -1}
-                      className="group inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 sm:py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-md transition-colors whitespace-nowrap"
+                      className="group inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-md transition-colors whitespace-nowrap"
                     >
                       <span>{slide.ctaLabel}</span>
                       <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
@@ -334,89 +316,9 @@ export function HomePage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
-              {offerProducts.slice(0, 8).map((offer) => {
-                const effective = getEffectiveUnitPrice(offer);
-                const pct = getDiscountPercent(offer.regularPrice, offer.discountedPrice);
-                const inCart = isInCart(offer._id);
-                return (
-                  <article
-                    key={offer._id}
-                    className="group rounded-xl border border-zinc-200 bg-[#FAF9F6] overflow-hidden flex flex-col transition-shadow duration-150 sm:hover:border-emerald-300 sm:hover:shadow-md"
-                  >
-                    <Link
-                      to={`/products/${offer._id}`}
-                      aria-label={`View details for ${offer.name}`}
-                      className="relative block h-28 sm:h-40 bg-[#F4F1EA] overflow-hidden"
-                    >
-                      <img
-                        src={offer.imageUrl}
-                        alt={offer.name}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover sm:group-hover:scale-105 sm:transition-transform sm:duration-300"
-                      />
-                      <span className="absolute top-2 left-2 bg-emerald-900 text-white text-[10px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-md tabular-nums">
-                        {pct}% Off
-                      </span>
-                    </Link>
-                    <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col">
-                      <p className="text-[10px] sm:text-[11px] text-zinc-500 mb-0.5 sm:mb-1 truncate">
-                        {offer.storeName}
-                        <span className="hidden sm:inline"> · {offer.unit}</span>
-                      </p>
-                      <h3 className="text-[12.5px] sm:text-sm font-semibold text-zinc-900 mb-2 line-clamp-2 min-h-[2.1rem] sm:min-h-[2.35rem] leading-snug">
-                        <Link to={`/products/${offer._id}`} className="hover:text-emerald-900 transition-colors">
-                          {offer.name}
-                        </Link>
-                      </h3>
-                      <div className="mt-auto pt-2 border-t border-zinc-200/70 space-y-2">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-mono text-[13px] sm:text-base font-semibold text-emerald-900 tabular-nums">
-                            {formatCurrency(effective)}
-                          </span>
-                          <span className="font-mono text-[10px] sm:text-xs text-zinc-400 line-through tabular-nums">
-                            {formatCurrency(offer.regularPrice)}
-                          </span>
-                        </div>
-                        <div className="flex sm:grid sm:grid-cols-2 gap-1.5 sm:gap-2">
-                          <Link
-                            to={`/products/${offer._id}`}
-                            className="hidden sm:inline-flex items-center justify-center px-2 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition-colors whitespace-nowrap"
-                          >
-                            View Details
-                          </Link>
-                          <button
-                            type="button"
-                            disabled={offer.stock <= 0 || inCart}
-                            onClick={() => handleAddOffer(offer)}
-                            className={`flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap active:scale-[0.98] ${
-                              inCart
-                                ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 cursor-default'
-                                : offer.stock <= 0
-                                ? 'bg-zinc-200 text-zinc-500 cursor-not-allowed'
-                                : 'bg-emerald-900 text-white hover:bg-emerald-800 cursor-pointer'
-                            }`}
-                          >
-                            {inCart ? (
-                              <>
-                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>In Cart</span>
-                              </>
-                            ) : (
-                              <>
-                                <ShoppingBag className="h-3.5 w-3.5 sm:hidden" aria-hidden="true" />
-                                <span className="sm:hidden">{offer.stock > 0 ? 'Add' : 'Out'}</span>
-                                <span className="hidden sm:inline">{offer.stock > 0 ? 'Shop Now' : 'Out of Stock'}</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+              {offerProducts.slice(0, 8).map((offer) => (
+                <ProductCard key={offer._id} product={offer} variant="offer" />
+              ))}
             </div>
           )}
         </div>
