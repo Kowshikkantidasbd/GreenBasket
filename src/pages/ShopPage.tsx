@@ -18,7 +18,6 @@ import {
   Camera,
   X,
   Loader2,
-  ArrowLeft,
   Upload,
 } from 'lucide-react';
 import type { ProductRecord, StoreRecord } from '../types/index.ts';
@@ -27,6 +26,7 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { useToast } from '../context/ToastContext.tsx';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { ProductCardSkeleton } from '../components/LoadingSkeletons.tsx';
+import { PageActionBar } from '../components/PageActionBar.tsx';
 
 interface ProductsResponse {
   items: ProductRecord[];
@@ -277,31 +277,27 @@ export function ShopPage() {
       {/* Store Profile Banner (shown when browsing a specific partner store) */}
       {activeStore ? (
         <div className="space-y-3">
-          {/* Clean back navigation bar positioned above the store banner */}
-          <div className="flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setStoreId('All')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 text-zinc-800 px-3 py-1.5 text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4 text-emerald-900" aria-hidden="true" />
-              <span>All Stores</span>
-            </button>
-
-            {canEditStore && (
-              <button
-                type="button"
-                onClick={openStoreEditor}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white px-3 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-              >
-                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Edit Store Images</span>
-              </button>
-            )}
-          </div>
+          {/* Clean back + cart navigation bar positioned above the store banner */}
+          <PageActionBar
+            backLabel="All Stores"
+            onBackClick={() => setStoreId('All')}
+            rightSlot={
+              canEditStore ? (
+                <button
+                  type="button"
+                  onClick={openStoreEditor}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white px-3 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                >
+                  <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Edit Store Images</span>
+                  <span className="sm:hidden">Edit</span>
+                </button>
+              ) : undefined
+            }
+          />
 
           <section className="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-sm">
-          <div className="relative h-44 sm:h-56 lg:h-64 w-full bg-[#184331] overflow-hidden">
+          <div className="relative h-36 sm:h-44 md:h-48 lg:h-60 w-full bg-[#184331] overflow-hidden">
             <img
               src={activeStore.coverPhotoUrl || STORE_COVER_PRESETS[0].url}
               alt={`${activeStore.name} cover`}
@@ -325,7 +321,7 @@ export function ShopPage() {
             )}
           </div>
 
-          <div className="px-5 sm:px-7 pb-6">
+          <div className="px-4 sm:px-6 pb-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 relative z-10">
               <div className="flex flex-col sm:flex-row sm:items-end gap-4 min-w-0">
                 {activeStore.logoUrl ? (
@@ -365,7 +361,7 @@ export function ShopPage() {
             </div>
 
             <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-4 border-t border-zinc-100">
-              <p className="text-sm text-zinc-600 max-w-2xl leading-relaxed">
+              <p className="text-sm text-zinc-600 max-w-2xl leading-relaxed line-clamp-1 sm:line-clamp-2">
                 {activeStore.description}
               </p>
               <span className="text-xs sm:text-sm text-zinc-500 tabular-nums shrink-0 font-medium">
@@ -376,16 +372,19 @@ export function ShopPage() {
         </section>
         </div>
       ) : (
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 border-b border-zinc-200 pb-4 sm:pb-6">
-          <div>
-            <p className="text-xs font-medium text-emerald-800 mb-1">Marketplace Catalog</p>
-            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-zinc-900">
-              Fresh Groceries & Pantry Staples
-            </h1>
+        <div className="space-y-4">
+          <PageActionBar backLabel="Back" backTo="/" />
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 border-b border-zinc-200 pb-4 sm:pb-6">
+            <div>
+              <p className="text-xs font-medium text-emerald-800 mb-1">Marketplace Catalog</p>
+              <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-zinc-900">
+                Fresh Groceries & Pantry Staples
+              </h1>
+            </div>
+            <p className="text-xs sm:text-sm text-zinc-500 tabular-nums">
+              Showing all {data.items.length} products
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-zinc-500 tabular-nums">
-            Showing all {data.items.length} products
-          </p>
         </div>
       )}
 
