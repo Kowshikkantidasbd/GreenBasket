@@ -6,7 +6,7 @@
  * Google Sign-In, admin claim, profile update, and logout helpers.
  */
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PublicUser, UserRole } from '../types/index.ts';
 import { apiFetch, resolveApiUrl, setInMemoryToken } from '../lib/api.ts';
@@ -26,6 +26,7 @@ interface AuthContextValue {
     password: string;
     role: 'customer' | 'manager';
     storeName?: string;
+    autoSignIn?: boolean;
   }) => Promise<PublicUser>;
   googleLogin: (payload?: { name?: string; email?: string; role?: 'customer' | 'manager' }) => Promise<PublicUser | null>;
   claimAdmin: (payload: { name: string; email: string; password: string }) => Promise<PublicUser>;
@@ -48,6 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [adminClaimed, setAdminClaimed] = useState(true);
   const [googleOAuthConfigured, setGoogleOAuthConfigured] = useState(false);
+  const authEpochRef = useRef(0);
 
   const redirectToLogin = useCallback(() => {
     navigate('/login', {
@@ -56,16 +58,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [location.pathname, location.search, navigate]);
 
   const refreshAuth = useCallback(async () => {
+    const startEpoch = authEpochRef.current;
     try {
       const res = await apiFetch<{
         user: PublicUser | null;
         adminClaimed: boolean;
         googleOAuthConfigured: boolean;
       }>('/api/auth/bootstrap');
+      if (authEpochRef.current !== startEpoch) return;
       setAdminClaimed(Boolean(res.adminClaimed));
       setGoogleOAuthConfigured(Boolean(res.googleOAuthConfigured));
+      if (!res.user) {
+        setInMemoryToken(null);
+      }
       setUser(res.user ?? null);
     } catch {
+      if (authEpochRef.current !== startEpoch) return;
       setUser(null);
     } finally {
       setAuthLoading(false);
@@ -81,6 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
+    authEpochRef.current += 1;
     setInMemoryToken(res.token);
     setUser(res.user);
     return res.user;
@@ -94,13 +103,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       password: string;
       role: 'customer' | 'manager';
       storeName?: string;
+      autoSignIn?: boolean;
     }) => {
-      const res = await apiFetch<{ user: PublicUser; token: string }>('/api/auth/register', {
+      const shouldAutoSignIn = payload.autoSignIn !== false;
+      const res = await apiFetch<{ user: PublicUser; token?: string }>('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      setInMemoryToken(res.token);
-      setUser(res.user);
+      if (shouldAutoSignIn && res.token) {
+        authEpochRef.current += 1;
+        setInMemoryToken(res.token);
+        setUser(res.user);
+      }
       return res.user;
     },
     []
@@ -182,6 +196,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               setInMemoryToken(token);
             }
             if (passedUser && passedUser._id && passedUser.email) {
+              authEpochRef.current += 1;
               setUser(passedUser);
               setGoogleOAuthConfigured(true);
               resolve(passedUser);
@@ -216,6 +231,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      authEpochRef.current += 1;
       setInMemoryToken(res.token);
       setUser(res.user);
       setAdminClaimed(true);
@@ -225,12 +241,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    try {
-      await apiFetch('/api/auth/logout', { method: 'POST' });
-    } finally {
-      setInMemoryToken(null);
-      setUser(null);
-    }
+    // Clear client session immediately (0ms perceived logout) and invalidate any in-flight refreshAuth
+    authEpochRef.current += 1;
+    setInMemoryToken(null);
+    setUser(null);
+
+    // Clear HttpOnly session cookie on server in the background without blocking UI
+    void apiFetch('/api/auth/logout', { method: 'POST', keepalive: true }).catch(() => {
+      // Session is already cleared locally; ignore transient network errors on sign-out
+    });
   }, []);
 
   const updateProfile = useCallback(
