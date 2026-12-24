@@ -2,7 +2,7 @@
  * GreenBasket AI Grocery Assistant Drawer
  *
  * High-speed streaming slide-over shopping assistant connected to
- * `POST /api/ai/assistant/stream` (powered by the server-side Gemini API).
+ * `POST /api/ai/assistant/stream` (powered by the server-side Groq / Grok AI API).
  * Features:
  * - Strict background scroll lock + hidden scrollbar inside the drawer.
  * - Real-time word-by-word streaming with Stop, Regenerate, and Retry controls.
