@@ -27,11 +27,15 @@ import {
   RefreshCw,
   ShoppingBasket,
   ArrowUpRight,
+  ArrowLeft,
   Square,
   Utensils,
   Wallet,
   MessageCircle,
   ThumbsUp,
+  Package,
+  BarChart3,
+  Clock,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { ProductRecord } from '../types/index.ts';
@@ -90,6 +94,60 @@ const QUICK_STARTERS = [
     shortDesc: 'Healthy picks under $30',
     prompt: 'Suggest a healthy breakfast basket under $30 from in-stock items.',
     icon: MessageCircle,
+  },
+];
+
+const MANAGER_STARTERS = [
+  {
+    label: 'Low Stock',
+    shortDesc: 'Items needing restock',
+    prompt: 'Which items are low stock in my store?',
+    icon: Package,
+  },
+  {
+    label: 'Store Orders',
+    shortDesc: 'Pending customer orders',
+    prompt: 'How many pending store orders do I have?',
+    icon: Clock,
+  },
+  {
+    label: 'Coupons',
+    shortDesc: 'Active promo codes',
+    prompt: 'Active coupons right now?',
+    icon: Tag,
+  },
+  {
+    label: 'Top Deals',
+    shortDesc: 'Best active markdowns',
+    prompt: 'Top deals today?',
+    icon: BarChart3,
+  },
+];
+
+const ADMIN_STARTERS = [
+  {
+    label: 'Sales Summary',
+    shortDesc: 'Revenue & order totals',
+    prompt: 'Platform sales summary?',
+    icon: BarChart3,
+  },
+  {
+    label: 'Pending Orders',
+    shortDesc: 'Orders awaiting action',
+    prompt: 'Pending orders count?',
+    icon: Clock,
+  },
+  {
+    label: 'Coupons',
+    shortDesc: 'Active discount codes',
+    prompt: 'Active coupons right now?',
+    icon: Tag,
+  },
+  {
+    label: 'Top Deals',
+    shortDesc: 'Best discounted picks',
+    prompt: 'Top deals today?',
+    icon: Package,
   },
 ];
 
@@ -396,7 +454,7 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
       message: trimmed,
       history: historyWithUser
         .filter((m) => m.id !== 'welcome' && m.text.trim())
-        .slice(-6)
+        .slice(-4)
         .map((m) => ({ role: m.role, text: m.text })),
       cartItems: cartItems.map((c) => ({
         productId: c.productId,
@@ -608,13 +666,23 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
 
   const latestAssistantId = [...messages].reverse().find((m) => m.role === 'assistant')?.id;
   const hasUserMessages = messages.some((m) => m.role === 'user');
-  const firstName = user?.name?.trim().split(/\s+/)[0] || '';
+  const rawFirstName = user?.name?.trim().split(/\s+/)[0] || '';
+  const firstName =
+    user?.role === 'admin' && rawFirstName.toLowerCase() === 'platform'
+      ? 'Admin'
+      : rawFirstName;
   const roleSubtitle =
     user?.role === 'manager'
       ? 'My Store · Orders · Coupons'
       : user?.role === 'admin'
       ? 'Catalog · Analytics · Stores'
       : 'Catalog · Orders · Coupons';
+  const roleStarters = useMemo(() => {
+    if (user?.role === 'manager') return MANAGER_STARTERS;
+    if (user?.role === 'admin') return ADMIN_STARTERS;
+    return QUICK_STARTERS;
+  }, [user?.role]);
+
   const starterChips = useMemo(() => {
     if (user?.role === 'manager') {
       return [
@@ -667,14 +735,26 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:right-5 sm:bottom-5 z-10 sm:w-[372px] h-[min(500px,80dvh)] sm:h-[min(520px,calc(100dvh-2.5rem))] bg-[#FAF9F6] border border-zinc-200/90 rounded-2xl flex flex-col shadow-2xl shadow-emerald-950/20 overscroll-contain overflow-hidden origin-bottom-right"
+            className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:right-5 sm:bottom-5 z-10 sm:w-[392px] h-[min(580px,84dvh)] sm:h-[min(640px,calc(100dvh-2.5rem))] bg-[#FAF9F6] border border-zinc-200/90 rounded-2xl flex flex-col shadow-2xl shadow-emerald-950/20 overscroll-contain overflow-hidden origin-bottom-right"
           >
             {/* Compact Header */}
             <div className="shrink-0 px-3.5 py-2.5 bg-emerald-950 text-white flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-800/90 border border-emerald-700/80 shrink-0">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-200" aria-hidden="true" />
-                </span>
+                {messages.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleResetChat}
+                    title="Back to quick ideas"
+                    aria-label="Back to quick ideas"
+                    className="h-7 w-7 rounded-lg bg-emerald-900/70 border border-emerald-800 flex items-center justify-center text-emerald-100 hover:bg-emerald-800 transition-colors shrink-0 cursor-pointer"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-800/90 border border-emerald-700/80 shrink-0">
+                    <Sparkles className="h-3.5 w-3.5 text-emerald-200" aria-hidden="true" />
+                  </span>
+                )}
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <h2 className="font-display text-sm font-semibold leading-tight truncate">
@@ -723,7 +803,10 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
                   return null;
                 }
 
-                const topSuggested = (msg.suggestedProducts ?? []).slice(0, 1);
+                const topSuggested = (msg.suggestedProducts ?? []).slice(0, 3);
+                const addableSuggested = topSuggested.filter(
+                  (p) => p.stock > 0 && !isInCart(p._id)
+                );
 
                 return (
                   <div
@@ -795,12 +878,27 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
                       )}
                     </div>
 
-                    {/* Single product suggestion card */}
+                    {/* Matched product suggestion cards (up to 3) */}
                     {topSuggested.length > 0 && (
                       <div className="mt-2 w-full space-y-1.5">
-                        <p className="text-[10.5px] font-semibold uppercase tracking-wide text-zinc-500 px-0.5">
-                          Suggested item
-                        </p>
+                        <div className="flex items-center justify-between gap-2 px-0.5">
+                          <p className="text-[10.5px] font-semibold uppercase tracking-wide text-zinc-500">
+                            {topSuggested.length > 1 ? 'Suggested items' : 'Suggested item'}
+                          </p>
+                          {addableSuggested.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                addableSuggested.forEach((p) => {
+                                  addToCart(p, 1);
+                                });
+                              }}
+                              className="text-[10.5px] font-semibold text-emerald-800 hover:text-emerald-950 hover:underline cursor-pointer"
+                            >
+                              Add all ({addableSuggested.length})
+                            </button>
+                          )}
+                        </div>
 
                         <div className="space-y-1.5">
                           {topSuggested.map((prod) => {
@@ -933,7 +1031,7 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
                       Quick ideas
                     </p>
                     <div className="grid grid-cols-2 gap-2">
-                      {QUICK_STARTERS.map((q) => {
+                      {roleStarters.map((q) => {
                         const Icon = q.icon;
                         return (
                           <button
@@ -1014,37 +1112,48 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
 
             {/* Cart awareness quick strip */}
             {cartItems.length > 0 && (
-              <div className="shrink-0 px-3.5 py-2 bg-emerald-50/80 border-t border-emerald-100 flex items-center justify-between gap-2 text-[11.5px]">
+              <div className="shrink-0 px-3 py-2 bg-emerald-50/80 border-t border-emerald-100 flex items-center justify-between gap-2 text-[11.5px]">
                 <span className="flex items-center gap-1.5 text-emerald-950 font-medium truncate">
                   <ShoppingBasket className="h-3.5 w-3.5 text-emerald-800 shrink-0" aria-hidden="true" />
                   <span className="truncate">
-                    Cart: {totals.totalQuantity} items · {formatCurrency(totals.subtotal)}
+                    {totals.totalQuantity} items · {formatCurrency(totals.subtotal)}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void sendMessage(
-                      freeDeliveryGap > 0
-                        ? `I have ${totals.totalQuantity} items worth $${totals.subtotal.toFixed(
-                            2
-                          )} in my cart. Suggest affordable items to reach $${FREE_DELIVERY_THRESHOLD} free delivery.`
-                        : 'Give me a quick meal recipe I can make using the items currently in my cart.'
-                    )
-                  }
-                  disabled={loading}
-                  className="text-emerald-900 font-semibold hover:underline shrink-0 cursor-pointer disabled:opacity-50"
-                >
-                  {freeDeliveryGap > 0
-                    ? `+$${freeDeliveryGap.toFixed(2)} free delivery`
-                    : 'Recipe from cart'}
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void sendMessage(
+                        freeDeliveryGap > 0
+                          ? `I have ${totals.totalQuantity} items worth $${totals.subtotal.toFixed(
+                              2
+                            )} in my cart. Suggest affordable items to reach $${FREE_DELIVERY_THRESHOLD} free delivery.`
+                          : 'Give me a quick meal recipe I can make using the items currently in my cart.'
+                      )
+                    }
+                    disabled={loading}
+                    className="text-emerald-900 font-medium hover:underline cursor-pointer disabled:opacity-50"
+                  >
+                    {freeDeliveryGap > 0
+                      ? `+$${freeDeliveryGap.toFixed(2)} free`
+                      : 'Recipe'}
+                  </button>
+                  <Link
+                    to="/cart"
+                    onClick={onClose}
+                    className="inline-flex items-center gap-1 rounded-md bg-emerald-900 text-white px-2 py-1 text-[10.5px] font-semibold hover:bg-emerald-800 transition-colors"
+                  >
+                    <span>Cart</span>
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             )}
 
             {/* Compact Input Form */}
             <form
               onSubmit={handleSubmit}
+              autoComplete="off"
               className="shrink-0 px-2.5 py-2 bg-white border-t border-zinc-200"
             >
               <div className="flex items-center gap-1.5">
@@ -1054,7 +1163,14 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
                 <input
                   ref={inputRef}
                   id="ai-grocery-input"
+                  name="gb-ai-prompt"
                   type="text"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   maxLength={600}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
