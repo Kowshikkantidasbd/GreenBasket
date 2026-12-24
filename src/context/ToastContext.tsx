@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { apiFetch } from '../lib/api.ts';
 
 export type ToastVariant = 'success' | 'error' | 'info';
 
@@ -10,33 +11,176 @@ interface ToastItem {
   variant: ToastVariant;
 }
 
+export interface NotificationItem {
+  id: string;
+  message: string;
+  variant: ToastVariant;
+  createdAt: string;
+  read: boolean;
+}
+
 interface ToastContextValue {
   showToast: (message: string, variant?: ToastVariant) => void;
+  notifications: NotificationItem[];
+  unreadCount: number;
+  markAsRead: (id: string) => void;
+  markAllAsRead: () => void;
+  clearNotifications: () => void;
+  bindNotificationUser: (userId: string | null) => void;
+}
+
+const STORAGE_KEY = 'gb_notifications_v1';
+const MAX_NOTIFICATIONS = 25;
+
+function isValidNotification(item: unknown): item is NotificationItem {
+  if (!item || typeof item !== 'object') return false;
+  const candidate = item as Record<string, unknown>;
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.message === 'string' &&
+    typeof candidate.createdAt === 'string' &&
+    (candidate.variant === 'success' || candidate.variant === 'error' || candidate.variant === 'info')
+  );
+}
+
+function loadStoredNotifications(): NotificationItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidNotification).slice(0, MAX_NOTIFICATIONS);
+  } catch {
+    return [];
+  }
 }
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(loadStoredNotifications);
+  const syncedUserIdRef = useRef<string | null>(null);
+  const fetchEpochRef = useRef(0);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications.slice(0, MAX_NOTIFICATIONS)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [notifications]);
+
+  const bindNotificationUser = useCallback((userId: string | null) => {
+    if (syncedUserIdRef.current === userId) return;
+    syncedUserIdRef.current = userId;
+    const epoch = ++fetchEpochRef.current;
+
+    if (!userId) return;
+
+    void apiFetch<{ notifications: NotificationItem[] }>('/api/notifications')
+      .then((res) => {
+        if (fetchEpochRef.current !== epoch) return;
+        const remote = Array.isArray(res.notifications)
+          ? res.notifications.filter(isValidNotification)
+          : [];
+        if (remote.length === 0) return;
+
+        setNotifications((prev) => {
+          const byId = new Map<string, NotificationItem>();
+          for (const item of [...remote, ...prev]) {
+            const existing = byId.get(item.id);
+            if (!existing) {
+              byId.set(item.id, item);
+            } else if (existing.read !== item.read) {
+              byId.set(item.id, { ...existing, read: existing.read || item.read });
+            }
+          }
+          return Array.from(byId.values())
+            .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+            .slice(0, MAX_NOTIFICATIONS);
+        });
+      })
+      .catch(() => {
+        // Silent fallback to local cache when offline or unauthenticated
+      });
+  }, []);
 
   const dismiss = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
   const showToast = useCallback((message: string, variant: ToastVariant = 'info') => {
+    const trimmed = String(message || '').trim();
+    if (!trimmed) return;
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    setToasts((prev) => [...prev.slice(-3), { id, message, variant }]);
+    const nowIso = new Date().toISOString();
+
+    setToasts((prev) => [...prev.slice(-2), { id, message: trimmed, variant }]);
+    setNotifications((prev) =>
+      [{ id, message: trimmed, variant, createdAt: nowIso, read: false }, ...prev].slice(
+        0,
+        MAX_NOTIFICATIONS
+      )
+    );
+
+    if (syncedUserIdRef.current) {
+      void apiFetch('/api/notifications', {
+        method: 'POST',
+        body: JSON.stringify({ id, message: trimmed, variant, createdAt: nowIso }),
+      }).catch(() => {});
+    }
+
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4200);
   }, []);
 
+  const markAsRead = useCallback((id: string) => {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    if (syncedUserIdRef.current) {
+      void apiFetch(`/api/notifications/${encodeURIComponent(id)}/read`, {
+        method: 'PATCH',
+      }).catch(() => {});
+    }
+  }, []);
+
+  const markAllAsRead = useCallback(() => {
+    setNotifications((prev) => (prev.some((n) => !n.read) ? prev.map((n) => ({ ...n, read: true })) : prev));
+    if (syncedUserIdRef.current) {
+      void apiFetch('/api/notifications/read-all', { method: 'POST' }).catch(() => {});
+    }
+  }, []);
+
+  const clearNotifications = useCallback(() => {
+    setNotifications([]);
+    if (syncedUserIdRef.current) {
+      void apiFetch('/api/notifications', { method: 'DELETE' }).catch(() => {});
+    }
+  }, []);
+
+  const unreadCount = useMemo(
+    () => notifications.reduce((acc, item) => acc + (item.read ? 0 : 1), 0),
+    [notifications]
+  );
+
   return (
-    <ToastContext.Provider value={{ showToast }}>
+    <ToastContext.Provider
+      value={{
+        showToast,
+        notifications,
+        unreadCount,
+        markAsRead,
+        markAllAsRead,
+        clearNotifications,
+        bindNotificationUser,
+      }}
+    >
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+        className="fixed bottom-20 right-3.5 sm:right-5 z-50 flex flex-col gap-2 w-[calc(100vw-1.75rem)] sm:w-96 max-w-sm pointer-events-none"
       >
         <AnimatePresence>
           {toasts.map((toast) => (
@@ -47,7 +191,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.18 }}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg ${
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg shadow-zinc-900/10 ${
                 toast.variant === 'success'
                   ? 'bg-white border-emerald-300 text-zinc-900'
                   : toast.variant === 'error'
@@ -69,7 +213,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="text-zinc-400 hover:text-zinc-700 p-0.5"
+                className="text-zinc-400 hover:text-zinc-700 p-0.5 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
