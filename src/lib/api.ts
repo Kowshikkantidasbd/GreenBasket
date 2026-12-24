@@ -6,14 +6,96 @@
  * - `X-Requested-With: GreenBasket` for CSRF origin verification
  * - `Authorization: Bearer <token>` when an in-memory JWT fallback is present
  * - JSON content-type only for string bodies (preserving FormData multipart uploads)
+ * - Fast in-memory SWR cache + in-flight deduplication for public catalog GET routes
  */
 
 const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
-let inMemoryToken: string | null = null;
+const TOKEN_STORAGE_KEY = 'gb_session_token';
+const PUBLIC_CACHE_TTL_MS = 25_000;
+const PUBLIC_CACHE_MAX_ENTRIES = 80;
+
+const PUBLIC_CACHEABLE_RE =
+  /^\/api\/(storefront\/summary|stores|coupons\/active|products(\/featured|\/deals|\/[^/?]+|\?.*)?)$/;
+
+const MUTATION_INVALIDATE_RE =
+  /^\/api\/(products|stores|orders|coupons|reviews|admin|manager)/;
+
+interface CacheEntry {
+  ts: number;
+  data: unknown;
+}
+
+const publicGetCache = new Map<string, CacheEntry>();
+const inFlightGets = new Map<string, Promise<unknown>>();
+
+function isPublicCacheableGet(url: string, options: RequestInit): boolean {
+  const method = (options.method || 'GET').toUpperCase();
+  if (method !== 'GET') return false;
+  if (url.startsWith('http')) return false;
+  return PUBLIC_CACHEABLE_RE.test(url);
+}
+
+function writePublicCache(url: string, data: unknown): void {
+  if (publicGetCache.size >= PUBLIC_CACHE_MAX_ENTRIES) {
+    const oldest = publicGetCache.keys().next().value;
+    if (oldest) publicGetCache.delete(oldest);
+  }
+  publicGetCache.set(url, { ts: Date.now(), data });
+}
+
+export function peekApiCache<T>(url: string): T | null {
+  const hit = publicGetCache.get(url);
+  if (!hit) return null;
+  if (Date.now() - hit.ts > PUBLIC_CACHE_TTL_MS * 4) {
+    publicGetCache.delete(url);
+    return null;
+  }
+  return hit.data as T;
+}
+
+export function invalidateApiCache(prefix?: string): void {
+  if (!prefix) {
+    publicGetCache.clear();
+    return;
+  }
+  for (const key of Array.from(publicGetCache.keys())) {
+    if (key.startsWith(prefix)) publicGetCache.delete(key);
+  }
+}
+
+export function prefetchApi(url: string): void {
+  if (typeof window === 'undefined') return;
+  if (!PUBLIC_CACHEABLE_RE.test(url)) return;
+  const hit = publicGetCache.get(url);
+  if (hit && Date.now() - hit.ts < PUBLIC_CACHE_TTL_MS) return;
+  if (inFlightGets.has(url)) return;
+  void apiFetch(url).catch(() => {});
+}
+
+function readStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+let inMemoryToken: string | null = readStoredToken();
 
 export function setInMemoryToken(token: string | null): void {
   inMemoryToken = token;
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) {
+      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 export function getInMemoryToken(): string | null {
@@ -44,7 +126,7 @@ export function buildApiHeaders(options: RequestInit = {}): Headers {
   return headers;
 }
 
-export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
+async function performFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
   const headers = buildApiHeaders(options);
   const targetUrl = resolveApiUrl(url);
 
@@ -73,4 +155,38 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   }
 
   return data as T;
+}
+
+export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method || 'GET').toUpperCase();
+  const canCache = isPublicCacheableGet(url, options) && !options.signal;
+
+  if (canCache) {
+    const hit = publicGetCache.get(url);
+    if (hit && Date.now() - hit.ts < PUBLIC_CACHE_TTL_MS) {
+      return hit.data as T;
+    }
+    const existing = inFlightGets.get(url);
+    if (existing) {
+      return existing as Promise<T>;
+    }
+    const req = performFetch<T>(url, options)
+      .then((data) => {
+        writePublicCache(url, data);
+        return data;
+      })
+      .finally(() => {
+        inFlightGets.delete(url);
+      });
+    inFlightGets.set(url, req);
+    return req;
+  }
+
+  const result = await performFetch<T>(url, options);
+
+  if (method !== 'GET' && !url.startsWith('http') && MUTATION_INVALIDATE_RE.test(url)) {
+    invalidateApiCache();
+  }
+
+  return result;
 }
