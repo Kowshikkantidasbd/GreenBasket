@@ -8,7 +8,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft,
   ShoppingBag,
   Heart,
   Minus,
@@ -29,7 +28,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { ProductRecord, ReviewRecord, StoreRecord } from '../types/index.ts';
-import { apiFetch } from '../lib/api.ts';
+import { apiFetch, peekApiCache } from '../lib/api.ts';
 import {
   formatCurrency,
   getDiscountPercent,
@@ -40,6 +39,7 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { useCart } from '../context/CartContext.tsx';
 import { useToast } from '../context/ToastContext.tsx';
 import { ProductCard } from '../components/ProductCard.tsx';
+import { PageActionBar } from '../components/PageActionBar.tsx';
 
 interface ProductDetailResponse {
   product: ProductRecord;
@@ -56,8 +56,9 @@ export function ProductDetailsPage() {
   const { addToCart, isInCart, wishlistIds, toggleWishlist } = useCart();
   const { showToast } = useToast();
 
-  const [data, setData] = useState<ProductDetailResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialCache = id ? peekApiCache<ProductDetailResponse>(`/api/products/${id}`) : null;
+  const [data, setData] = useState<ProductDetailResponse | null>(initialCache);
+  const [loading, setLoading] = useState(!initialCache);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -66,24 +67,34 @@ export function ProductDetailsPage() {
   const [comment, setComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
 
-  const fetchDetail = async () => {
+  const fetchDetail = async (silent = false) => {
     if (!id) return;
     try {
-      setLoading(true);
+      if (!silent) {
+        const cached = peekApiCache<ProductDetailResponse>(`/api/products/${id}`);
+        if (cached) {
+          setData(cached);
+          setLoading(false);
+        } else {
+          setLoading(true);
+        }
+      }
       setErrorMsg(null);
       const res = await apiFetch<ProductDetailResponse>(`/api/products/${id}`);
       setData(res);
       setQty(1);
     } catch (err) {
-      setErrorMsg((err as Error).message || 'Product not found.');
+      if (!silent) {
+        setErrorMsg((err as Error).message || 'Product not found.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    void fetchDetail();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    void fetchDetail(false);
   }, [id]);
 
   useEffect(() => {
@@ -140,14 +151,20 @@ export function ProductDetailsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 animate-pulse">
-          <div className="lg:col-span-6 aspect-[4/3] rounded-2xl bg-zinc-200" />
-          <div className="lg:col-span-6 space-y-4">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 pb-20 sm:pt-4 sm:pb-12">
+        <div className="h-8 w-28 bg-zinc-200 rounded-lg mb-3 animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 lg:gap-7 animate-pulse">
+          <div className="md:col-span-5 lg:col-span-6 space-y-3.5">
+            <div className="aspect-[4/3] max-h-[280px] lg:max-h-[420px] rounded-2xl bg-zinc-200" />
+            <div className="h-28 rounded-2xl bg-zinc-100" />
+          </div>
+          <div className="md:col-span-7 lg:col-span-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 space-y-4">
             <div className="h-4 w-40 bg-zinc-200 rounded" />
-            <div className="h-10 w-3/4 bg-zinc-200 rounded" />
-            <div className="h-24 w-full bg-zinc-100 rounded" />
+            <div className="h-9 w-3/4 bg-zinc-200 rounded" />
+            <div className="h-10 w-48 bg-zinc-200 rounded" />
+            <div className="h-16 w-full bg-zinc-100 rounded" />
             <div className="h-12 w-full bg-zinc-200 rounded" />
+            <div className="h-24 w-full bg-zinc-100 rounded" />
           </div>
         </div>
       </div>
@@ -177,48 +194,36 @@ export function ProductDetailsPage() {
   const inCart = Boolean(user && isInCart(product._id));
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-10 sm:space-y-12">
-      <div className="flex items-center justify-between gap-4">
-        <Link
-          to="/shop"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Shop</span>
-        </Link>
-        {store && (
-          <Link
-            to={`/shop?storeId=${store._id}`}
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900 hover:underline"
-          >
-            <StoreIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{store.name}</span>
-          </Link>
-        )}
-      </div>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 pb-24 sm:pt-4 sm:pb-12">
+      <PageActionBar
+        backLabel="Back to Shop"
+        backTo="/shop"
+        showCart={false}
+        className="mb-3"
+      />
 
       {/* Main Responsive Product Showcase */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        {/* Left: Crisp Responsive Image Showcase + Compact Provenance Strip */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 md:gap-6 lg:gap-7 items-stretch mb-8 sm:mb-10">
+        {/* Left: Crisp Responsive Image Showcase (top on mobile, left col on tablet/desktop) */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-6 space-y-4"
+          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          className="order-1 md:col-span-5 lg:col-span-6 flex flex-col gap-3.5"
         >
-          <div className="group relative rounded-2xl border border-zinc-200/90 bg-[#F4F1EA] overflow-hidden shadow-md">
-            <div className="aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/3] w-full overflow-hidden">
+          <div className="group relative rounded-2xl border border-zinc-200/90 bg-[#F4F1EA] overflow-hidden shadow-sm md:flex-1 flex flex-col">
+            <div className="aspect-[4/3] md:aspect-auto md:flex-1 min-h-[220px] max-h-[260px] sm:max-h-[340px] md:max-h-[420px] lg:max-h-none w-full overflow-hidden">
               <img
                 src={product.imageUrl}
                 alt={product.name}
                 referrerPolicy="no-referrer"
                 onClick={() => setLightboxOpen(true)}
-                className="h-full w-full object-cover cursor-zoom-in transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                className="h-full w-full object-cover cursor-zoom-in transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             </div>
 
             {discountPct > 0 && (
-              <span className="absolute top-3.5 left-3.5 bg-emerald-900 text-white text-xs font-semibold px-3 py-1 rounded-lg tabular-nums shadow-md pointer-events-none">
+              <span className="absolute top-3 left-3 bg-emerald-900 text-white text-xs font-semibold px-2.5 py-1 rounded-lg tabular-nums shadow-sm pointer-events-none">
                 Save {discountPct}%
               </span>
             )}
@@ -228,19 +233,19 @@ export function ProductDetailsPage() {
               onClick={() => setLightboxOpen(true)}
               aria-label="Expand product photo"
               title="View full photo"
-              className="absolute bottom-3.5 right-3.5 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/92 hover:bg-white text-zinc-800 border border-zinc-200/80 shadow-md backdrop-blur-sm transition-all cursor-pointer"
+              className="absolute bottom-3 right-3 inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-white/95 hover:bg-white text-zinc-800 border border-zinc-200/80 shadow-sm backdrop-blur-sm transition-all cursor-pointer"
             >
               <Maximize2 className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-zinc-950/20 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-zinc-950/15 to-transparent" />
           </div>
 
-          {/* Harmonized Provenance & Storage Details Grid */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 shadow-sm space-y-3.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="flex items-start gap-3">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-900 shrink-0">
+          {/* Desktop/Tablet Provenance & Storage Details under photo */}
+          <div className="hidden md:block shrink-0 rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs space-y-3">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+              <div className="flex items-start gap-2.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-900 shrink-0">
                   <MapPin className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -253,8 +258,8 @@ export function ProductDetailsPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-900 shrink-0">
+              <div className="flex items-start gap-2.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-900 shrink-0">
                   <Clock className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -269,11 +274,11 @@ export function ProductDetailsPage() {
             </div>
 
             {product.storageTip && (
-              <div className="flex items-start gap-3 pt-3 border-t border-zinc-100">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 text-emerald-900 shrink-0">
+              <div className="flex items-start gap-2.5 pt-3 border-t border-zinc-100">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-emerald-900 shrink-0">
                   <ThermometerSnowflake className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <div className="min-w-0 text-xs sm:text-sm leading-relaxed text-zinc-700">
+                <div className="min-w-0 text-xs leading-relaxed text-zinc-700">
                   <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-0.5">
                     Storage Guidance
                   </p>
@@ -284,26 +289,27 @@ export function ProductDetailsPage() {
           </div>
         </motion.div>
 
-        {/* Right: Refined Purchase & Store Card */}
+        {/* Right: Tight, Above-the-Fold Purchase & Store Card (2nd on mobile!) */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-7 space-y-5 shadow-sm"
+          transition={{ duration: 0.36, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+          className="order-2 md:col-span-7 lg:col-span-6 rounded-2xl border border-zinc-200/90 bg-white p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-4 shadow-sm"
         >
-          <div className="space-y-2">
+          {/* Meta + Title + Rating */}
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-medium text-emerald-800">
                 {product.category} · {product.unit}
               </p>
               {product.sku && (
-                <span className="font-mono text-[11px] text-zinc-500 bg-zinc-100 px-2.5 py-0.5 rounded-md">
+                <span className="font-mono text-[11px] text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-md">
                   SKU: {product.sku}
                 </span>
               )}
             </div>
 
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-zinc-900 leading-tight">
+            <h1 className="font-display text-xl sm:text-2xl lg:text-[28px] font-semibold text-zinc-900 leading-tight">
               {product.name}
             </h1>
 
@@ -312,60 +318,32 @@ export function ProductDetailsPage() {
                 <Star className="h-4 w-4 fill-amber-500 text-amber-500" aria-hidden="true" />
                 <span className="font-semibold text-zinc-900 tabular-nums">{avgRating}</span>
                 <span>
-                  ({reviews.length} {reviews.length === 1 ? 'verified review' : 'verified reviews'})
+                  ({reviews.length} {reviews.length === 1 ? 'review' : 'reviews'})
                 </span>
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap items-baseline gap-2.5 pb-4 border-b border-zinc-100">
-            <span className="font-mono text-2xl sm:text-3xl font-semibold text-zinc-900 tabular-nums">
-              {formatCurrency(effectivePrice)}
-            </span>
-            {discountPct > 0 && (
-              <>
-                <span className="font-mono text-sm sm:text-base text-zinc-400 line-through tabular-nums">
-                  {formatCurrency(product.regularPrice)}
-                </span>
-                <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-md">
-                  Save {discountPct}%
-                </span>
-              </>
-            )}
-          </div>
-
-          <p className="text-sm text-zinc-700 leading-relaxed">{product.description}</p>
-
-          {product.nutritionHighlights && product.nutritionHighlights.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-xs font-semibold text-zinc-900 uppercase tracking-wide">
-                Quality & Nutrition Highlights
-              </p>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {product.nutritionHighlights.map((item, idx) => {
-                  const isOddLast =
-                    product.nutritionHighlights!.length % 2 === 1 &&
-                    idx === product.nutritionHighlights!.length - 1;
-                  return (
-                    <li
-                      key={item}
-                      className={`flex items-center gap-2 rounded-lg bg-[#FAF9F6] border border-zinc-100 px-3 py-2 text-xs text-zinc-700 ${
-                        isOddLast ? 'sm:col-span-2' : ''
-                      }`}
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  );
-                })}
-              </ul>
+          {/* Price + Inline Stock Status */}
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-3.5 border-b border-zinc-100">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="font-mono text-2xl sm:text-[28px] font-semibold text-zinc-900 tabular-nums">
+                {formatCurrency(effectivePrice)}
+              </span>
+              {discountPct > 0 && (
+                <>
+                  <span className="font-mono text-sm text-zinc-400 line-through tabular-nums">
+                    {formatCurrency(product.regularPrice)}
+                  </span>
+                  <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
+                    Save {discountPct}%
+                  </span>
+                </>
+              )}
             </div>
-          )}
 
-          <div className="flex items-center justify-between text-xs sm:text-sm py-3 px-4 rounded-xl bg-[#FAF9F6] border border-zinc-200/80">
-            <span className="text-zinc-600 font-medium">Store Availability</span>
             <span
-              className={`font-semibold tabular-nums ${
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums ${
                 product.stock <= 0
                   ? 'text-red-700'
                   : product.stock <= 8
@@ -373,24 +351,36 @@ export function ProductDetailsPage() {
                   : 'text-emerald-800'
               }`}
             >
-              {stockLabel} ({product.stock} in stock)
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  product.stock <= 0
+                    ? 'bg-red-500'
+                    : product.stock <= 8
+                    ? 'bg-amber-500'
+                    : 'bg-emerald-500'
+                }`}
+                aria-hidden="true"
+              />
+              {product.stock > 0 ? `${stockLabel} · ${product.stock} left` : stockLabel}
             </span>
           </div>
 
-          {/* Clean, balanced purchase controls with Buy Now */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2.5">
-              <div className="inline-flex items-center rounded-xl border border-zinc-300 bg-white h-11 shrink-0">
+          <p className="text-sm text-zinc-600 leading-relaxed">{product.description}</p>
+
+          {/* Primary Purchase Controls (positioned high for fast mobile/tablet checkout) */}
+          <div className="rounded-xl bg-[#FAF9F6] border border-zinc-200/70 p-3 sm:p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="inline-flex items-center rounded-xl border border-zinc-300 bg-white h-10 shrink-0">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
                   disabled={inCart}
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="h-full w-10 flex items-center justify-center text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer disabled:cursor-default rounded-l-xl"
+                  className="h-full w-9 flex items-center justify-center text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer disabled:cursor-default rounded-l-xl"
                 >
-                  <Minus className="h-4 w-4" />
+                  <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span className="w-9 text-center font-mono text-sm font-semibold tabular-nums">
+                <span className="w-8 text-center font-mono text-sm font-semibold tabular-nums">
                   {qty}
                 </span>
                 <button
@@ -398,9 +388,9 @@ export function ProductDetailsPage() {
                   aria-label="Increase quantity"
                   disabled={inCart}
                   onClick={() => setQty((q) => Math.min(Math.max(1, product.stock), q + 1))}
-                  className="h-full w-10 flex items-center justify-center text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer disabled:cursor-default rounded-r-xl"
+                  className="h-full w-9 flex items-center justify-center text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer disabled:cursor-default rounded-r-xl"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-3.5 w-3.5" />
                 </button>
               </div>
 
@@ -419,7 +409,7 @@ export function ProductDetailsPage() {
                   whileTap={{ scale: 0.92 }}
                   onClick={() => void toggleWishlist(product._id)}
                   aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
-                  className={`h-11 w-11 rounded-xl border flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
+                  className={`h-10 w-10 rounded-xl border flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
                     isSaved
                       ? 'border-red-200 bg-red-50 text-red-600'
                       : 'border-zinc-300 bg-white text-zinc-700 hover:text-red-600 hover:border-red-200'
@@ -436,7 +426,7 @@ export function ProductDetailsPage() {
                 whileTap={inCart ? undefined : { scale: 0.98 }}
                 disabled={product.stock <= 0 || inCart}
                 onClick={() => handleAdd(product)}
-                className={`h-11 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`h-10 sm:h-11 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                   inCart
                     ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 cursor-default'
                     : product.stock <= 0
@@ -462,7 +452,7 @@ export function ProductDetailsPage() {
                 whileTap={{ scale: 0.98 }}
                 disabled={product.stock <= 0}
                 onClick={() => handleBuyNow(product)}
-                className={`h-11 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shadow-sm ${
+                className={`h-10 sm:h-11 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shadow-xs ${
                   product.stock <= 0
                     ? 'bg-zinc-200 text-zinc-500 cursor-not-allowed'
                     : 'bg-emerald-900 text-white hover:bg-emerald-800 cursor-pointer'
@@ -474,50 +464,125 @@ export function ProductDetailsPage() {
             </div>
           </div>
 
+          {/* Compact Nutrition & Quality Checklist */}
+          {product.nutritionHighlights && product.nutritionHighlights.length > 0 && (
+            <div className="space-y-2 pt-1">
+              <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+                Quality &amp; Nutrition Highlights
+              </p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {product.nutritionHighlights.map((item, idx) => {
+                  const isOddLast =
+                    product.nutritionHighlights!.length % 2 === 1 &&
+                    idx === product.nutritionHighlights!.length - 1;
+                  return (
+                    <li
+                      key={item}
+                      className={`flex items-center gap-2 rounded-lg bg-[#FAF9F6] border border-zinc-100 px-2.5 py-2 text-xs text-zinc-700 ${
+                        isOddLast ? 'sm:col-span-2' : ''
+                      }`}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                      <span className="leading-snug">{item}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {/* Store Card */}
           {store && (
             <Link
               to={`/shop?storeId=${store._id}`}
-              className="group flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-xl border border-zinc-200 bg-[#FAF9F6] hover:border-emerald-300 p-3.5 transition-colors"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-zinc-200/90 bg-[#FAF9F6] hover:border-emerald-300 p-3 transition-colors"
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 {store.coverPhotoUrl || store.logoUrl ? (
                   <img
                     src={store.logoUrl || store.coverPhotoUrl}
                     alt={store.name}
                     referrerPolicy="no-referrer"
-                    className="h-11 w-11 rounded-xl object-cover border border-zinc-200 shrink-0"
+                    className="h-10 w-10 rounded-lg object-cover border border-zinc-200 shrink-0"
                   />
                 ) : (
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-900 shrink-0">
-                    <StoreIcon className="h-5 w-5" aria-hidden="true" />
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-emerald-900 shrink-0">
+                    <StoreIcon className="h-4 w-4" aria-hidden="true" />
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-zinc-900 group-hover:text-emerald-900 leading-snug">
+                  <p className="text-sm font-semibold text-zinc-900 group-hover:text-emerald-900 truncate leading-snug">
                     {store.name}
                   </p>
-                  <p className="text-xs text-zinc-500 leading-snug mt-0.5">
+                  <p className="text-xs text-zinc-500 truncate leading-snug">
                     {store.neighborhood} · {store.deliveryEta} · ★ {store.rating.toFixed(1)}
                   </p>
                 </div>
               </div>
-              <span className="inline-flex items-center justify-end gap-1 text-xs font-semibold text-emerald-900 whitespace-nowrap shrink-0 pt-2 sm:pt-0 border-t border-zinc-200/70 sm:border-t-0">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-900 whitespace-nowrap shrink-0">
                 <span>Visit Store</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
           )}
         </motion.div>
+
+        {/* Mobile Provenance & Storage Details (after purchase card) */}
+        <div className="order-3 md:hidden rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex items-start gap-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-900 shrink-0">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
+                  Farm / Origin
+                </p>
+                <p className="text-xs sm:text-sm font-semibold text-zinc-900 mt-0.5 leading-snug">
+                  {product.origin || `${product.storeName} Local Harvest`}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-900 shrink-0">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
+                  Freshness Window
+                </p>
+                <p className="text-xs sm:text-sm font-semibold text-zinc-900 mt-0.5 leading-snug">
+                  {product.shelfLife || 'Harvested & packed fresh daily'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {product.storageTip && (
+            <div className="flex items-start gap-2.5 pt-3 border-t border-zinc-100">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-emerald-900 shrink-0">
+                <ThermometerSnowflake className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 text-xs leading-relaxed text-zinc-700">
+                <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-0.5">
+                  Storage Guidance
+                </p>
+                <p>{product.storageTip}</p>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Reviews */}
-      <section className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-8 space-y-6">
+      <section className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-8 space-y-6 mb-8 sm:mb-10">
         <h2 className="font-display text-xl font-semibold text-zinc-900">
           Verified Buyer Reviews ({reviews.length})
         </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-          <div className="lg:col-span-7 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8">
+          <div className="md:col-span-7 space-y-4">
             {reviews.length === 0 ? (
               <p className="text-sm text-zinc-500">
                 No reviews yet. Customers who purchase this item can share their feedback here.
@@ -542,7 +607,7 @@ export function ProductDetailsPage() {
             )}
           </div>
 
-          <div className="lg:col-span-5 bg-[#FAF9F6] p-5 rounded-xl border border-zinc-200">
+          <div className="md:col-span-5 bg-[#FAF9F6] p-4 sm:p-5 rounded-xl border border-zinc-200">
             {user ? (
               <form onSubmit={handleReviewSubmit} className="space-y-4">
                 <h3 className="text-sm font-semibold text-zinc-900">Write a Product Review</h3>
@@ -629,7 +694,7 @@ export function ProductDetailsPage() {
               View All Groceries
             </Link>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {relatedProducts.map((rel) => (
               <ProductCard key={rel._id} product={rel} />
             ))}
