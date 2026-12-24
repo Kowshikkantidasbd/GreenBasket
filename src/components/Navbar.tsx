@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../context/AuthContext.tsx';
 import { useCart } from '../context/CartContext.tsx';
 import { useToast } from '../context/ToastContext.tsx';
+import { NotificationCenter } from './NotificationCenter.tsx';
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -40,11 +41,11 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     setDropdownOpen(false);
     setMobileMenuOpen(false);
+    void logout();
     navigate('/', { replace: true });
-    await logout();
     showToast('You have been logged out.', 'info');
   };
 
@@ -111,6 +112,11 @@ export function Navbar() {
               ({totals.totalQuantity})
             </span>
           </Link>
+
+          {/* Mobile Notifications Bell */}
+          <div className="md:hidden">
+            <NotificationCenter />
+          </div>
 
           {user ? (
             <div className="relative hidden md:block" ref={dropdownRef}>
@@ -199,6 +205,7 @@ export function Navbar() {
             </div>
           ) : (
             <div className="hidden md:flex items-center gap-2">
+              <NotificationCenter />
               <NavLink
                 to="/login"
                 className={({ isActive }) =>
@@ -221,6 +228,13 @@ export function Navbar() {
               >
                 Register
               </NavLink>
+            </div>
+          )}
+
+          {/* Desktop Notifications Bell (after account menu when logged in) */}
+          {user && (
+            <div className="hidden md:block">
+              <NotificationCenter />
             </div>
           )}
 
