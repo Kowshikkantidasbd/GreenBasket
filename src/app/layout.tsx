@@ -6,8 +6,8 @@
  * Navbar, Footer, and lazy-loaded floating GreenBasket AI Grocery Assistant.
  */
 
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { BrowserRouter, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react';
+import { BrowserRouter, useLocation, useNavigationType } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { AuthProvider, useAuth } from '../context/AuthContext.tsx';
@@ -27,10 +27,18 @@ function LayoutChrome({ children }: { children: React.ReactNode }) {
   const { user, authLoading } = useAuth();
   const { bindNotificationUser } = useToast();
   const location = useLocation();
+  const navigationType = useNavigationType();
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
   const [aiOpen, setAiOpen] = useState(false);
   const [hasOpenedAi, setHasOpenedAi] = useState(false);
   const [bootFinished, setBootFinished] = useState(false);
+
+  useLayoutEffect(() => {
+    if (navigationType === 'POP' || location.hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [location.pathname, location.hash, navigationType]);
 
   useEffect(() => {
     bindNotificationUser(user?._id ?? null);
