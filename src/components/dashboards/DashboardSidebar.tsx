@@ -14,7 +14,7 @@ interface DashboardSidebarProps<T extends string> {
   title: string;
   activeTab: T;
   items: DashboardNavItem<T>[];
-  onSelect: (tab: T) => void;
+  onSelect: (tab: NoInfer<T>) => void;
 }
 
 export function DashboardSidebar<T extends string>({
