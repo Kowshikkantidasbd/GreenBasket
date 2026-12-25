@@ -63,18 +63,21 @@ export function PaymentResultPage({ mode }: PaymentResultPageProps) {
     };
   }, [tranId, mode, clearCart]);
 
+  const isCodOrder = order?.paymentMethod === 'COD' || methodParam === 'COD';
   const effectiveStatus = transaction?.paymentStatus;
   const isSuccess =
     mode === 'success' &&
-    (!effectiveStatus || effectiveStatus === 'Paid' || order?.paymentMethod === 'COD' || methodParam === 'COD');
+    (!effectiveStatus || effectiveStatus === 'Paid' || isCodOrder);
   const isFail = mode === 'fail' || effectiveStatus === 'Failed';
 
   const statusText = !verified
     ? 'Verifying with server...'
+    : effectiveStatus === 'Unpaid' && isCodOrder
+    ? 'Unpaid (Pay on Delivery)'
     : effectiveStatus
     ? effectiveStatus
     : isSuccess
-    ? methodParam === 'COD'
+    ? isCodOrder
       ? 'Unpaid (Pay on Delivery)'
       : 'Confirmed'
     : isFail
@@ -85,7 +88,7 @@ export function PaymentResultPage({ mode }: PaymentResultPageProps) {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-6 sm:py-10">
-      <PageActionBar backLabel="Back to Home" backTo="/" className="mb-4" />
+      <PageActionBar backLabel="Back to Home" backTo="/" showCart={false} className="mb-4" />
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-10 text-center space-y-5">
         {isSuccess ? (
           <CheckCircle2 className="h-12 w-12 text-emerald-700 mx-auto" aria-hidden="true" />
@@ -98,7 +101,9 @@ export function PaymentResultPage({ mode }: PaymentResultPageProps) {
         <div>
           <p className="text-xs font-medium text-zinc-500 mb-1">
             {isSuccess
-              ? 'Payment & Order Confirmed'
+              ? isCodOrder && effectiveStatus !== 'Paid'
+                ? 'Order Placed Successfully'
+                : 'Payment & Order Confirmed'
               : isFail
               ? 'Payment Failed'
               : 'Payment Cancelled'}

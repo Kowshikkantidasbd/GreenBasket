@@ -19,6 +19,8 @@ import {
   X,
   Loader2,
   Upload,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import type { ProductRecord, StoreRecord } from '../types/index.ts';
 import { apiFetch } from '../lib/api.ts';
@@ -55,19 +57,23 @@ const STORE_COVER_PRESETS = [
 const shopProductsCache = new Map<string, ProductsResponse>();
 let shopStoresCache: StoreRecord[] | null = null;
 
+const PAGE_SIZE = 12;
+
 function buildInitialQueryKey(sp: URLSearchParams): string {
   const params = new URLSearchParams();
   const s = sp.get('search')?.trim();
   const c = sp.get('category');
   const st = sp.get('storeId');
   const so = sp.get('sort');
+  const pg = Math.max(1, Number(sp.get('page')) || 1);
   if (s) params.set('search', s);
   if (c && c !== 'All') params.set('category', c);
   if (st && st !== 'All') params.set('storeId', st);
   if (so && so !== 'featured') params.set('sort', so);
   if (sp.get('inStockOnly') === 'true') params.set('inStockOnly', 'true');
   if (sp.get('discountedOnly') === 'true') params.set('discountedOnly', 'true');
-  params.set('limit', 'all');
+  if (pg > 1) params.set('page', String(pg));
+  params.set('limit', String(PAGE_SIZE));
   return params.toString();
 }
 
@@ -85,6 +91,17 @@ export function ShopPage() {
   const [discountedOnly, setDiscountedOnly] = useState(
     searchParams.get('discountedOnly') === 'true'
   );
+  const [page, setPage] = useState(() => Math.max(1, Number(searchParams.get('page')) || 1));
+  const prevFiltersKeyRef = React.useRef(
+    JSON.stringify([
+      searchParams.get('search') || '',
+      searchParams.get('category') || 'All',
+      searchParams.get('storeId') || 'All',
+      searchParams.get('sort') || 'featured',
+      searchParams.get('inStockOnly') === 'true',
+      searchParams.get('discountedOnly') === 'true',
+    ])
+  );
 
   const initialCache = shopProductsCache.get(buildInitialQueryKey(searchParams));
   const [data, setData] = useState<ProductsResponse>(
@@ -93,7 +110,7 @@ export function ShopPage() {
         items: [],
         total: 0,
         page: 1,
-        limit: 100,
+        limit: PAGE_SIZE,
         totalPages: 1,
         categories: [],
       }
@@ -166,6 +183,22 @@ export function ShopPage() {
   }, []);
 
   useEffect(() => {
+    const currentFiltersKey = JSON.stringify([
+      debouncedSearch.trim(),
+      category,
+      storeId,
+      sort,
+      inStockOnly,
+      discountedOnly,
+    ]);
+    if (currentFiltersKey !== prevFiltersKeyRef.current) {
+      prevFiltersKeyRef.current = currentFiltersKey;
+      if (page !== 1) {
+        setPage(1);
+        return;
+      }
+    }
+
     const params = new URLSearchParams();
     if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
     if (category !== 'All') params.set('category', category);
@@ -173,6 +206,7 @@ export function ShopPage() {
     if (sort !== 'featured') params.set('sort', sort);
     if (inStockOnly) params.set('inStockOnly', 'true');
     if (discountedOnly) params.set('discountedOnly', 'true');
+    if (page > 1) params.set('page', String(page));
 
     const nextQuery = params.toString();
     const currentQuery = window.location.search.startsWith('?')
@@ -183,7 +217,8 @@ export function ShopPage() {
     }
 
     const apiParams = new URLSearchParams(params);
-    apiParams.set('limit', 'all');
+    apiParams.set('page', String(page));
+    apiParams.set('limit', String(PAGE_SIZE));
     const queryKey = apiParams.toString();
     const cached = shopProductsCache.get(queryKey);
 
@@ -214,7 +249,7 @@ export function ShopPage() {
     return () => {
       active = false;
     };
-  }, [debouncedSearch, category, storeId, sort, inStockOnly, discountedOnly, setSearchParams]);
+  }, [debouncedSearch, category, storeId, sort, inStockOnly, discountedOnly, page, setSearchParams]);
 
   const resetFilters = () => {
     setSearch('');
@@ -224,6 +259,14 @@ export function ShopPage() {
     setSort('featured');
     setInStockOnly(false);
     setDiscountedOnly(false);
+    setPage(1);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    const clamped = Math.max(1, Math.min(data.totalPages || 1, nextPage));
+    if (clamped === page) return;
+    setPage(clamped);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const activeStore = storeId !== 'All' ? stores.find((s) => s._id === storeId) || null : null;
@@ -365,7 +408,7 @@ export function ShopPage() {
                 {activeStore.description}
               </p>
               <span className="text-xs sm:text-sm text-zinc-500 tabular-nums shrink-0 font-medium">
-                {data.items.length} {data.items.length === 1 ? 'product' : 'products'} available
+                {data.total} {data.total === 1 ? 'product' : 'products'} available
               </span>
             </div>
           </div>
@@ -382,7 +425,12 @@ export function ShopPage() {
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-zinc-500 tabular-nums">
-              Showing all {data.items.length} products
+              {data.total === 0
+                ? '0 products found'
+                : `Showing ${(data.page - 1) * data.limit + 1}–${Math.min(
+                    data.page * data.limit,
+                    data.total
+                  )} of ${data.total} products`}
             </p>
           </div>
         </div>
@@ -541,10 +589,59 @@ export function ShopPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
-          {data.items.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
+        <div className="space-y-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+            {data.items.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+
+          {data.totalPages > 1 && (
+            <nav
+              aria-label="Shop pagination"
+              className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-zinc-200"
+            >
+              <p className="text-xs text-zinc-500 tabular-nums">
+                Page <span className="font-semibold text-zinc-900">{data.page}</span> of{' '}
+                <span className="font-semibold text-zinc-900">{data.totalPages}</span> ({data.total} total)
+              </p>
+              <div className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={data.page <= 1}
+                  onClick={() => handlePageChange(data.page - 1)}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-800 hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Previous</span>
+                </button>
+                {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((pageNum) => (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    aria-current={pageNum === data.page ? 'page' : undefined}
+                    onClick={() => handlePageChange(pageNum)}
+                    className={`h-9 min-w-[36px] px-2.5 rounded-lg border text-xs font-semibold tabular-nums cursor-pointer transition-colors ${
+                      pageNum === data.page
+                        ? 'border-emerald-900 bg-emerald-900 text-white'
+                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-emerald-700 hover:text-emerald-900'
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={data.page >= data.totalPages}
+                  onClick={() => handlePageChange(data.page + 1)}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-800 hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </nav>
+          )}
         </div>
       )}
 

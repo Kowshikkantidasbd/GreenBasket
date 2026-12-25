@@ -428,13 +428,20 @@ export function ManagerDashboard() {
     }
   };
 
-  const handleStatusChange = async (orderId: string, orderStatus: OrderStatus) => {
+  const handleStatusChange = async (orderId: string, orderStatus: OrderStatus, orderNumber?: string) => {
     try {
       await apiFetch(`/api/manager/orders/${orderId}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ orderStatus }),
       });
-      showToast(`Order status updated to ${orderStatus}.`, 'success');
+      const label = orderNumber ? ` #${orderNumber}` : '';
+      if (orderStatus === 'Confirmed') {
+        showToast(`Order${label} confirmed! Customer has been notified.`, 'success');
+      } else if (orderStatus === 'Delivered') {
+        showToast(`Delivery confirmed for order${label}! Customer has been notified.`, 'success');
+      } else {
+        showToast(`Order${label} status updated to ${orderStatus}.`, 'success');
+      }
       await loadDashboard();
     } catch (err) {
       showToast((err as Error).message || 'Could not update order status.', 'error');
@@ -928,20 +935,52 @@ export function ManagerDashboard() {
                             {formatCurrency(ord.totalAmount)}
                           </td>
                           <td className="py-3.5 text-right whitespace-nowrap">
-                            <select
-                              aria-label={`Update status for ${ord.orderNumber}`}
-                              value={ord.orderStatus}
-                              onChange={(e) =>
-                                void handleStatusChange(ord._id, e.target.value as OrderStatus)
-                              }
-                              className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800"
-                            >
-                              {ORDER_STATUSES.map((st) => (
-                                <option key={st} value={st}>
-                                  {st}
-                                </option>
-                              ))}
-                            </select>
+                            <div className="inline-flex flex-col items-end gap-1.5">
+                              {ord.orderStatus === 'Pending' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleStatusChange(ord._id, 'Confirmed', ord.orderNumber)
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 transition-colors cursor-pointer"
+                                >
+                                  <Check className="h-3 w-3" aria-hidden="true" />
+                                  <span>Confirm Order</span>
+                                </button>
+                              )}
+                              {ord.orderStatus !== 'Pending' &&
+                                ord.orderStatus !== 'Delivered' &&
+                                ord.orderStatus !== 'Cancelled' && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void handleStatusChange(ord._id, 'Delivered', ord.orderNumber)
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-600 transition-colors cursor-pointer"
+                                  >
+                                    <Check className="h-3 w-3" aria-hidden="true" />
+                                    <span>Confirm Delivery</span>
+                                  </button>
+                                )}
+                              <select
+                                aria-label={`Update status for ${ord.orderNumber}`}
+                                value={ord.orderStatus}
+                                onChange={(e) =>
+                                  void handleStatusChange(
+                                    ord._id,
+                                    e.target.value as OrderStatus,
+                                    ord.orderNumber
+                                  )
+                                }
+                                className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800"
+                              >
+                                {ORDER_STATUSES.map((st) => (
+                                  <option key={st} value={st}>
+                                    {st}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
                           </td>
                         </tr>
                       ))}

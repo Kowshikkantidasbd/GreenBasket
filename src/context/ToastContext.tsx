@@ -32,7 +32,7 @@ interface ToastContextValue {
 const STORAGE_KEY_PREFIX = 'gb_notifications_v1';
 const MAX_NOTIFICATIONS = 25;
 const DEDUPE_WINDOW_MS = 10_000;
-const NOTIFICATION_POLL_MS = 15_000;
+const NOTIFICATION_POLL_MS = 5_000;
 
 function getStorageKey(userId: string | null): string {
   return userId ? `${STORAGE_KEY_PREFIX}:${userId}` : STORAGE_KEY_PREFIX;

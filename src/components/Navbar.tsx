@@ -79,9 +79,18 @@ export function Navbar() {
             Shop
           </NavLink>
           {user && (
-            <NavLink to="/wishlist" className={navLinkClass}>
-              Wishlist
-            </NavLink>
+            <>
+              <NavLink to="/dashboard" className={navLinkClass}>
+                {user.role === 'admin'
+                  ? 'Admin Panel'
+                  : user.role === 'manager'
+                  ? 'Manager Panel'
+                  : 'Dashboard'}
+              </NavLink>
+              <NavLink to="/wishlist" className={navLinkClass}>
+                Wishlist
+              </NavLink>
+            </>
           )}
           <Link
             to="/cart"

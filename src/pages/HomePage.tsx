@@ -30,6 +30,7 @@ const HERO_SLIDES = [
     id: 'slide-1',
     kicker: 'Local Harvest',
     heading: 'Fresh groceries, delivered today.',
+    description: 'Hand-picked produce from neighborhood farms, packed chilled and delivered in under an hour.',
     ctaLabel: 'Shop Now',
     ctaTo: '/shop',
     imageUrl: '/src/assets/images/hero_fresh_harvest_1797496521078.jpg',
@@ -39,6 +40,7 @@ const HERO_SLIDES = [
     id: 'slide-2',
     kicker: 'Daily Bakery',
     heading: 'Morning dairy & warm sourdough.',
+    description: 'Small-batch creamery milk, pasture eggs, and hearth-baked loaves delivered fresh every morning.',
     ctaLabel: 'Shop Now',
     ctaTo: '/shop?category=Dairy+%26+Eggs',
     imageUrl: '/src/assets/images/hero_dairy_bakery_1797496520812.jpg',
@@ -48,6 +50,7 @@ const HERO_SLIDES = [
     id: 'slide-3',
     kicker: 'Weekly Deals',
     heading: 'Smart savings, fast checkout.',
+    description: 'Enjoy transparent weekly markdowns, promo coupons, and free delivery on orders $45+.',
     ctaLabel: 'Shop Now',
     ctaTo: '/shop?discountedOnly=true',
     imageUrl: '/src/assets/images/hero_pantry_express_1797496520263.jpg',
@@ -218,14 +221,17 @@ export function HomePage() {
                       {slide.kicker}
                     </p>
                     {idx === 0 ? (
-                      <h1 className="font-display text-[20px] sm:text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.15] text-balance mb-3 sm:mb-5 drop-shadow-sm">
+                      <h1 className="font-display text-[20px] sm:text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.15] text-balance mb-1.5 sm:mb-3 drop-shadow-sm">
                         {slide.heading}
                       </h1>
                     ) : (
-                      <p className="font-display text-[20px] sm:text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.15] text-balance mb-3 sm:mb-5 drop-shadow-sm">
+                      <p className="font-display text-[20px] sm:text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.15] text-balance mb-1.5 sm:mb-3 drop-shadow-sm">
                         {slide.heading}
                       </p>
                     )}
+                    <p className="hidden sm:block text-xs sm:text-sm md:text-[15px] text-white/90 leading-relaxed max-w-md mb-4 sm:mb-5 drop-shadow-sm">
+                      {slide.description}
+                    </p>
                     <Link
                       to={slide.ctaTo}
                       tabIndex={isActive ? 0 : -1}
