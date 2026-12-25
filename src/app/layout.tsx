@@ -1,11 +1,3 @@
-/**
- * Root Application Layout
- *
- * Wraps every page with global providers (error boundary, motion preferences,
- * router, toast notifications, authentication, and cart state) plus the shared
- * Navbar, Footer, and lazy-loaded floating GreenBasket AI Grocery Assistant.
- */
-
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react';
 import { BrowserRouter, useLocation, useNavigationType } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';

@@ -35,7 +35,6 @@ export function DashboardSidebar<T extends string>({
 
   return (
     <aside className="lg:col-span-3 rounded-2xl border border-zinc-200 bg-white shadow-sm overflow-hidden">
-      {/* Compact Header with 3-Line Menu Toggle on the Left for Mobile/Tablet */}
       <div className="px-4 py-3.5 lg:px-5 lg:py-4 flex items-center gap-3.5 border-b border-zinc-100">
         <button
           type="button"
@@ -67,7 +66,6 @@ export function DashboardSidebar<T extends string>({
         </div>
       </div>
 
-      {/* Desktop Always-Visible Vertical Menu */}
       <nav aria-label={`${title} navigation`} className="hidden lg:flex flex-col gap-1 p-3">
         {items.map((item) => {
           const Icon = item.icon;
@@ -90,7 +88,6 @@ export function DashboardSidebar<T extends string>({
         })}
       </nav>
 
-      {/* Mobile/Tablet Collapsible 3-Line Menu Drawer */}
       <AnimatePresence initial={false}>
         {menuOpen && (
           <motion.nav

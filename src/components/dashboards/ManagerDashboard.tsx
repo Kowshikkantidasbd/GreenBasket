@@ -1,11 +1,3 @@
-/**
- * Store Manager Dashboard
- *
- * Store-scoped workspace for viewing sales KPIs, managing store branding,
- * creating/editing/deleting products (with ImgBB image upload + URL fallback),
- * and advancing order fulfillment statuses.
- */
-
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -315,7 +307,6 @@ export function ManagerDashboard() {
     void loadDashboard(true);
   }, []);
 
-  // Silently refresh orders & KPIs every 20s so new customer orders appear live
   useEffect(() => {
     if (tab !== 'overview' && tab !== 'orders') return;
     const interval = window.setInterval(() => {
@@ -1009,7 +1000,6 @@ export function ManagerDashboard() {
         </div>
       </div>
 
-      {/* Edit Product Modal (opens right in view on both mobile & desktop) */}
       {editingProduct && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs"
@@ -1184,7 +1174,6 @@ export function ManagerDashboard() {
         </div>
       )}
 
-      {/* Delete Product Confirmation Modal */}
       {deletingProduct && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs"

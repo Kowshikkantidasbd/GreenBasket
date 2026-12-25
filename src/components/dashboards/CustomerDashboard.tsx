@@ -1,10 +1,3 @@
-/**
- * Customer Dashboard
- *
- * Displays order KPIs, recent orders, full order history (with cancellation for
- * eligible orders), wishlist shortcut, and profile settings.
- */
-
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -166,7 +159,6 @@ export function CustomerDashboard() {
           onSelect={selectTab}
         />
 
-        {/* Main Content */}
         <div className="lg:col-span-9 min-w-0 space-y-6">
           {tab === 'profile' ? (
             <ProfileSection />
@@ -176,7 +168,6 @@ export function CustomerDashboard() {
             <DashboardSkeleton />
           ) : tab === 'overview' && data ? (
             <>
-              {/* Overview KPI Cards */}
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 transition-all duration-200 hover:border-zinc-300 hover:shadow-md hover:shadow-zinc-900/[0.04]">
                   <div className="flex items-start justify-between gap-2 mb-4">
@@ -231,7 +222,6 @@ export function CustomerDashboard() {
                 </div>
               </div>
 
-              {/* Order Activity Breakdown Chart */}
               <div className="rounded-2xl border border-zinc-200/90 bg-white overflow-hidden">
                 <div className="px-5 sm:px-6 pt-5 sm:pt-6 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100">
                   <div>
@@ -307,7 +297,6 @@ export function CustomerDashboard() {
                 </div>
               </div>
 
-              {/* Recent Orders */}
               <div className="rounded-2xl border border-zinc-200/90 bg-white overflow-hidden">
                 <div className="px-5 sm:px-6 py-4 border-b border-zinc-100 flex items-center justify-between gap-3">
                   <div>

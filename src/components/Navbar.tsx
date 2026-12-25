@@ -57,7 +57,6 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-[#FAF9F6] border-b border-zinc-200/90">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
-        {/* Zone 1: Brand Mark */}
         <Link
           to="/"
           className="flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-emerald-800 rounded"
@@ -70,7 +69,6 @@ export function Navbar() {
           </span>
         </Link>
 
-        {/* Zone 2: Navigation Links + Cart moved left of Login/Register */}
         <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-4 lg:gap-7">
           <NavLink to="/" end className={navLinkClass}>
             Home
@@ -108,9 +106,7 @@ export function Navbar() {
           </Link>
         </nav>
 
-        {/* Zone 3: Right Auth Actions (Login & Register) or Profile Dropdown + Mobile Controls */}
         <div className="flex items-center gap-2 lg:gap-2.5 shrink-0">
-          {/* Mobile Cart Shortcut */}
           <Link
             to="/cart"
             aria-label={`Mobile shopping cart with ${totals.totalQuantity} items`}
@@ -122,7 +118,6 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Notifications Bell (visible only when logged in) */}
           {user && <NotificationCenter />}
 
           {user ? (
@@ -237,7 +232,6 @@ export function Navbar() {
             </div>
           )}
 
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
@@ -250,7 +244,6 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-zinc-200 bg-white px-4 py-4 space-y-2">
           <Link

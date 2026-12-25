@@ -1,14 +1,3 @@
-/**
- * Shared API Fetch Helper
- *
- * Wraps `fetch` so every request automatically includes:
- * - `credentials: 'include'` for HttpOnly session cookies
- * - `X-Requested-With: GreenBasket` for CSRF origin verification
- * - `Authorization: Bearer <token>` when an in-memory JWT fallback is present
- * - JSON content-type only for string bodies (preserving FormData multipart uploads)
- * - Fast in-memory SWR cache + in-flight deduplication for public catalog GET routes
- */
-
 const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 const TOKEN_STORAGE_KEY = 'gb_session_token';
@@ -174,12 +163,10 @@ async function performFetch<T>(url: string, options: RequestInit = {}): Promise<
       throw err;
     }
 
-    // Retry transient cold-start / mobile network errors once on the primary URL
     await new Promise((r) => setTimeout(r, 350));
     try {
       return await executeFetch<T>(targetUrl, options);
     } catch (retryErr) {
-      // For public GET endpoints when cross-origin API fails on network, fall back to same-origin rewrite (/api/*)
       if (
         isPublicCacheableGet(url, options) &&
         API_BASE_URL &&

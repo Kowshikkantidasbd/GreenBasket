@@ -1,11 +1,3 @@
-/**
- * Authentication Context
- *
- * Loads the current session and auth provider capabilities in a single
- * `/api/auth/bootstrap` request and exposes login, register, demo sign-in,
- * Google Sign-In, admin claim, profile update, and logout helpers.
- */
-
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PublicUser, UserRole } from '../types/index.ts';
@@ -224,7 +216,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         window.addEventListener('message', handleMessage);
 
-        // Handle manual popup close or strict COOP severing window.opener
         pollTimer = window.setInterval(() => {
           if (!popup.closed || settled) return;
           settled = true;
@@ -252,12 +243,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    // Clear client session immediately (0ms perceived logout) and invalidate any in-flight refreshAuth
     authEpochRef.current += 1;
     setInMemoryToken(null);
     setUser(null);
 
-    // Clear HttpOnly session cookie on server in the background without blocking UI
     void apiFetch('/api/auth/logout', { method: 'POST', keepalive: true }).catch(() => {
       // Session is already cleared locally; ignore transient network errors on sign-out
     });

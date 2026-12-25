@@ -1,10 +1,3 @@
-/**
- * Shared Pricing, Coupon & Password Validation Helpers
- *
- * Reused by both the React UI (for live previews) and the Express backend
- * (which strictly recalculates every order total on the server).
- */
-
 import type { CouponRecord, ProductRecord } from '../types/index.ts';
 
 export const FREE_DELIVERY_THRESHOLD = 45;

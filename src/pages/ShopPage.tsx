@@ -1,10 +1,3 @@
-/**
- * Shop / Catalog Page
- *
- * Provides debounced keyword search, category/store/stock/discount/price filters,
- * sorting, and server-backed pagination synced with the browser URL query string.
- */
-
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -317,10 +310,8 @@ export function ShopPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10 space-y-5 sm:space-y-8">
-      {/* Store Profile Banner (shown when browsing a specific partner store) */}
       {activeStore ? (
         <div className="space-y-3">
-          {/* Clean back + cart navigation bar positioned above the store banner */}
           <PageActionBar
             backLabel="All Stores"
             onBackClick={() => setStoreId('All')}
@@ -436,10 +427,8 @@ export function ShopPage() {
         </div>
       )}
 
-      {/* Search & Filter Toolbar */}
       <div className="rounded-xl border border-zinc-200 bg-white p-3.5 sm:p-5 space-y-3 sm:space-y-4">
         <div className="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3">
-          {/* Search + Reset inline on mobile/tablet so Reset never becomes a giant full-width bar */}
           <div className="col-span-2 lg:col-span-5 flex items-center gap-2">
             <div className="relative flex-1 min-w-0">
               <label htmlFor="shop-search" className="sr-only">
@@ -517,7 +506,6 @@ export function ShopPage() {
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2.5 border-t border-zinc-100">
-          {/* Single-row swipeable category buttons on mobile, wrapped on desktop */}
           <div
             className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0 -mx-0.5 px-0.5"
             role="group"
@@ -562,7 +550,6 @@ export function ShopPage() {
         </div>
       </div>
 
-      {/* Full Product Grid */}
       {errorMsg ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-800">
           {errorMsg}
@@ -645,7 +632,6 @@ export function ShopPage() {
         </div>
       )}
 
-      {/* Edit Store Profile & Cover Photo Modal (Manager/Admin only) */}
       {editStoreOpen && activeStore && (
         <div
           role="dialog"

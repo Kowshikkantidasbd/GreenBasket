@@ -125,7 +125,6 @@ export function RegisterPage() {
 
   return (
     <section className="relative min-h-dvh w-full flex flex-col justify-between overflow-hidden px-4 sm:px-6 py-3 sm:py-3.5">
-      {/* Full-bleed Fixed Atmospheric Background (zero bottom bleed or scrollbar gap) */}
       <div className="fixed inset-0 z-0 overflow-hidden bg-[#0B2419]" aria-hidden="true">
         <img
           src="/src/assets/images/hero_dairy_bakery_1797496520812.jpg"
@@ -136,7 +135,6 @@ export function RegisterPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(167,243,208,0.18),transparent_52%)]" />
       </div>
 
-      {/* Top Bar: Brand Logo (left) + Frosted Close Button (right, outside the card) */}
       <header className="relative z-20 w-full max-w-6xl mx-auto flex items-center justify-between gap-3 shrink-0">
         <Link
           to="/"
@@ -162,7 +160,6 @@ export function RegisterPage() {
         </Link>
       </header>
 
-      {/* Centered Elevated Registration Card */}
       <div className="relative z-10 flex-1 flex items-center justify-center py-2.5 sm:py-3">
         <motion.div
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -180,7 +177,6 @@ export function RegisterPage() {
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
-            {/* Role Selector Cards */}
             <div>
               <span className="block text-xs font-semibold text-zinc-700 mb-1.5">
                 Select Account Role
@@ -232,7 +228,6 @@ export function RegisterPage() {
               </div>
             </div>
 
-            {/* Name + Email side-by-side on sm+ */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="reg-name" className="block text-xs font-semibold text-zinc-700 mb-1">
@@ -285,7 +280,6 @@ export function RegisterPage() {
               </div>
             </div>
 
-            {/* Photo URL (and Store Name side-by-side when Store Manager is selected so card height stays on one screen) */}
             <div className={role === 'manager' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : ''}>
               {role === 'manager' && (
                 <div>
@@ -348,7 +342,6 @@ export function RegisterPage() {
               </div>
             </div>
 
-            {/* Password with eye toggle & live requirement checks */}
             <div>
               <label htmlFor="reg-password" className="block text-xs font-semibold text-zinc-700 mb-1">
                 Password

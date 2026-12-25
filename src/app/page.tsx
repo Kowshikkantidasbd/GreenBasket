@@ -1,11 +1,3 @@
-/**
- * Root Application Page & Route Table
- *
- * Keeps the storefront HomePage eager for instant LCP and code-splits all
- * secondary pages (dashboards, charts, shop, checkout, auth) via React.lazy()
- * so the initial bundle stays small and fast on mobile and desktop.
- */
-
 import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -148,7 +140,6 @@ export default function AppPage() {
   );
 }
 
-// Mount the React app in Vite browser builds (no separate main.tsx needed).
 if (typeof document !== 'undefined') {
   const rootElement = document.getElementById('root');
   if (rootElement) {

@@ -1,10 +1,3 @@
-/**
- * Product Details Page
- *
- * Shows full product information, live stock status, store card, add-to-cart and
- * wishlist controls, customer reviews (with submission form), and related items.
- */
-
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -216,9 +209,7 @@ export function ProductDetailsPage() {
         className="mb-3"
       />
 
-      {/* Main Responsive Product Showcase */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 md:gap-6 lg:gap-7 items-stretch mb-8 sm:mb-10">
-        {/* Left: Crisp Responsive Image Showcase (top on mobile, left col on tablet/desktop) */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -255,7 +246,6 @@ export function ProductDetailsPage() {
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-zinc-950/15 to-transparent" />
           </div>
 
-          {/* Desktop/Tablet Provenance & Storage Details under photo */}
           <div className="hidden md:block shrink-0 rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs space-y-3">
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
               <div className="flex items-start gap-2.5">
@@ -303,14 +293,12 @@ export function ProductDetailsPage() {
           </div>
         </motion.div>
 
-        {/* Right: Tight, Above-the-Fold Purchase & Store Card (2nd on mobile!) */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.36, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
           className="order-2 md:col-span-7 lg:col-span-6 rounded-2xl border border-zinc-200/90 bg-white p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-4 shadow-sm"
         >
-          {/* Meta + Title + Rating */}
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-medium text-emerald-800">
@@ -338,7 +326,6 @@ export function ProductDetailsPage() {
             )}
           </div>
 
-          {/* Price + Inline Stock Status */}
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-3.5 border-b border-zinc-100">
             <div className="flex flex-wrap items-baseline gap-2">
               <span className="font-mono text-2xl sm:text-[28px] font-semibold text-zinc-900 tabular-nums">
@@ -381,7 +368,6 @@ export function ProductDetailsPage() {
 
           <p className="text-sm text-zinc-600 leading-relaxed">{product.description}</p>
 
-          {/* Primary Purchase Controls (positioned high for fast mobile/tablet checkout) */}
           <div className="rounded-xl bg-[#FAF9F6] border border-zinc-200/70 p-3 sm:p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="inline-flex items-center rounded-xl border border-zinc-300 bg-white h-10 shrink-0">
@@ -478,7 +464,6 @@ export function ProductDetailsPage() {
             </div>
           </div>
 
-          {/* Compact Nutrition & Quality Checklist */}
           {product.nutritionHighlights && product.nutritionHighlights.length > 0 && (
             <div className="space-y-2 pt-1">
               <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
@@ -505,7 +490,6 @@ export function ProductDetailsPage() {
             </div>
           )}
 
-          {/* Store Card */}
           {store && (
             <Link
               to={`/shop?storeId=${store._id}`}
@@ -541,7 +525,6 @@ export function ProductDetailsPage() {
           )}
         </motion.div>
 
-        {/* Mobile Provenance & Storage Details (after purchase card) */}
         <div className="order-3 md:hidden rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex items-start gap-2.5">
@@ -589,7 +572,6 @@ export function ProductDetailsPage() {
         </div>
       </div>
 
-      {/* Reviews */}
       <section className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-8 space-y-6 mb-8 sm:mb-10">
         <h2 className="font-display text-xl font-semibold text-zinc-900">
           Verified Buyer Reviews ({reviews.length})
@@ -691,7 +673,6 @@ export function ProductDetailsPage() {
         </div>
       </section>
 
-      {/* Related Products */}
       {relatedProducts.length > 0 && (
         <section className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -716,7 +697,6 @@ export function ProductDetailsPage() {
         </section>
       )}
 
-      {/* Fullscreen Product Photo Lightbox */}
       <AnimatePresence>
         {lightboxOpen && (
           <motion.div

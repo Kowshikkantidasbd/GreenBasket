@@ -1,11 +1,3 @@
-/**
- * Checkout Page
- *
- * Collects delivery details and lets customers choose between Cash on Delivery
- * and Stripe. Subtotals, coupons, and delivery charges are previewed here and
- * strictly recalculated on the server when `POST /api/orders` runs.
- */
-
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, Lock, Tag, Truck, CreditCard, AlertCircle } from 'lucide-react';
@@ -199,7 +191,6 @@ export function CheckoutPage() {
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-6">
-          {/* Delivery Information */}
           <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
               <Truck className="h-4 w-4 text-emerald-900" aria-hidden="true" />
@@ -266,7 +257,6 @@ export function CheckoutPage() {
             </div>
           </section>
 
-          {/* Payment Method */}
           <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
               <CreditCard className="h-4 w-4 text-emerald-900" aria-hidden="true" />
@@ -329,7 +319,6 @@ export function CheckoutPage() {
           </section>
         </div>
 
-        {/* Summary & Coupon */}
         <aside className="lg:col-span-5 rounded-xl border border-zinc-200 bg-white p-5 sm:p-6 space-y-5">
           <h2 className="font-display text-xl font-semibold text-zinc-900">Order Review</h2>
 
@@ -349,7 +338,6 @@ export function CheckoutPage() {
             ))}
           </div>
 
-          {/* Coupon Input */}
           <div className="space-y-2">
             <label htmlFor="coupon-code" className="flex items-center gap-1.5 text-xs font-medium text-zinc-700">
               <Tag className="h-3.5 w-3.5" aria-hidden="true" />

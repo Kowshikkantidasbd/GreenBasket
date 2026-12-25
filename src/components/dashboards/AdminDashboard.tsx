@@ -1,10 +1,3 @@
-/**
- * Admin Dashboard
- *
- * Platform-wide workspace for viewing aggregated KPIs and sales charts,
- * activating/deactivating store managers, auditing transactions, and creating coupons.
- */
-
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -654,7 +647,6 @@ export function AdminDashboard() {
         </div>
       </div>
 
-      {/* Store Image & Profile Editor Modal */}
       {editingStore && (
         <div
           role="dialog"

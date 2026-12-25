@@ -1,11 +1,3 @@
-/**
- * Cart & Wishlist Context
- *
- * Keeps the signed-in user's cart and wishlist synced with the backend API,
- * calculates live subtotal/delivery previews, and prompts guests to sign in
- * before modifying their basket.
- */
-
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { CartItem, ProductRecord } from '../types/index.ts';
 import { apiFetch } from '../lib/api.ts';

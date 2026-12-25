@@ -98,7 +98,6 @@ export function LoginPage() {
 
   return (
     <section className="relative min-h-dvh w-full flex flex-col justify-between overflow-hidden px-4 sm:px-6 py-3 sm:py-4">
-      {/* Full-bleed Fixed Atmospheric Background (zero bottom bleed or scrollbar gap) */}
       <div className="fixed inset-0 z-0 overflow-hidden bg-[#0B2419]" aria-hidden="true">
         <img
           src="/src/assets/images/hero_fresh_harvest_1797496521078.jpg"
@@ -109,7 +108,6 @@ export function LoginPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(167,243,208,0.18),transparent_52%)]" />
       </div>
 
-      {/* Top Bar: Brand Logo (left) + Frosted Close Button (right, outside the card) */}
       <header className="relative z-20 w-full max-w-6xl mx-auto flex items-center justify-between gap-3 shrink-0">
         <Link
           to="/"
@@ -135,7 +133,6 @@ export function LoginPage() {
         </Link>
       </header>
 
-      {/* Centered Elevated Login Card */}
       <div className="relative z-10 flex-1 flex items-center justify-center py-3 sm:py-4">
         <motion.div
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -303,12 +300,10 @@ export function LoginPage() {
         </motion.div>
       </div>
 
-      {/* Subtle Bottom Spacer / Caption */}
       <footer className="relative z-10 w-full text-center text-[11px] text-emerald-100/75 shrink-0">
         Fresh neighborhood groceries · Secure checkout &amp; live delivery tracking
       </footer>
 
-      {/* First-Run Admin Setup Modal */}
       {!adminClaimed && showAdminSetup && (
         <div
           role="dialog"

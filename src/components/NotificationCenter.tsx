@@ -130,7 +130,6 @@ export function NotificationCenter() {
             aria-label="Activity notifications"
             className="fixed sm:absolute left-3.5 right-3.5 sm:left-auto sm:right-0 top-16 sm:top-auto sm:mt-2 w-auto sm:w-96 rounded-2xl border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 overflow-hidden z-50"
           >
-            {/* Header */}
             <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-zinc-100 bg-[#FAF9F6]/80">
               <div className="flex items-center gap-2 min-w-0">
                 <h2 className="text-sm font-semibold text-zinc-900 truncate">Notifications</h2>
@@ -169,7 +168,6 @@ export function NotificationCenter() {
               )}
             </div>
 
-            {/* Body */}
             <div className="max-h-80 overflow-y-auto no-scrollbar divide-y divide-zinc-100">
               {notifications.length === 0 ? (
                 <div className="px-6 py-10 text-center">

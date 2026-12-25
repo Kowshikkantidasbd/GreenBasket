@@ -184,7 +184,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [fetchServerNotifications]
   );
 
-  // Poll for live seller/customer order notifications while signed in
   useEffect(() => {
     if (!activeUserId) return;
     const pollNow = () => {

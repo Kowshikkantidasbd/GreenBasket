@@ -1,11 +1,3 @@
-/**
- * Payment Result Page (`/success`, `/fail`, `/cancel`)
- *
- * Performs a read-only lookup against `/api/payments/callback` to display the
- * server-verified order number, transaction ID, payment status, and timestamp.
- * Clears the local cart once a COD or Paid Stripe order is confirmed.
- */
-
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, XCircle, AlertTriangle, ArrowRight, RotateCcw } from 'lucide-react';

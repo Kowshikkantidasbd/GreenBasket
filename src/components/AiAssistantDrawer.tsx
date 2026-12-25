@@ -1,17 +1,3 @@
-/**
- * GreenBasket AI Grocery Assistant Drawer
- *
- * High-speed streaming slide-over shopping assistant connected to
- * `POST /api/ai/assistant/stream` (powered by the server-side Groq / Grok AI API).
- * Features:
- * - Strict background scroll lock + hidden scrollbar inside the drawer.
- * - Real-time word-by-word streaming with Stop, Regenerate, and Retry controls.
- * - Grounded in live products, store delivery ETAs, active coupons, and your cart.
- * - Safe formatted replies (**bold**, *italic*, clickable `COUPON` chips, lists).
- * - Single product suggestion card with real photo, stock badge, and Add button.
- * - Persistent chat history in sessionStorage.
- */
-
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -164,7 +150,6 @@ function renderInlineMarkdown(
   keyPrefix: string,
   onCopyCode: (code: string) => void
 ): React.ReactNode[] {
-  // Ensure clean spacing when closing `*` or `**` touches the next letter (e.g. `!*Use`).
   const normalized = line.replace(/([.!?:]\*)([A-Za-z0-9])/g, '$1 $2');
   const parts = normalized.split(/(\*\*[^*]+\*\*|`[^`\n]+`|\*[^*\n]+\*)/g);
   return parts.map((part, idx) => {
@@ -308,7 +293,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
   const abortRef = useRef<AbortController | null>(null);
   const wasOpenRef = useRef(false);
 
-  // Save chat history (skip empty transient streaming placeholders).
   useEffect(() => {
     try {
       const persistable = messages
@@ -320,7 +304,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
     }
   }, [messages]);
 
-  // Strict background page scroll lock while the drawer is open.
   useEffect(() => {
     if (!open) return;
     const html = document.documentElement;
@@ -352,7 +335,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
     };
   }, [open, onClose]);
 
-  // Smart scroll: ALWAYS show the top greeting on welcome screen; scroll down only for active chat.
   useEffect(() => {
     if (!open) {
       wasOpenRef.current = false;
@@ -380,7 +362,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
     });
   }, [messages, loading, open, streamingMsgId]);
 
-  // Abort any in-flight stream on unmount.
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
@@ -548,7 +529,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
         }
       }
 
-      // Flush any trailing line left in sseBuffer when stream ends.
       sseBuffer += decoder.decode();
       if (sseBuffer.trim()) {
         for (const rawLine of sseBuffer.split(/\r?\n/)) {
@@ -556,7 +536,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
         }
       }
 
-      // Automatic fallback to standard JSON endpoint if a proxy buffered/dropped the stream.
       if (!streamedText.trim() && !controller.signal.aborted) {
         const fallbackResp = await fetch(resolveApiUrl('/api/ai/assistant'), {
           method: 'POST',
@@ -596,7 +575,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
       }
     } catch (err) {
       if ((err as Error).name === 'AbortError') {
-        // User stopped streaming; keep any text already streamed, or remove blank bubble.
         setMessages((prev) =>
           prev.filter((m) => !(m.id === assistantId && !m.text.trim()))
         );
@@ -715,7 +693,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 overscroll-none">
-          {/* Lightweight click-outside backdrop prevents wheel/touch chaining behind popup */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -737,7 +714,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
             className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:right-5 sm:bottom-5 z-10 sm:w-[392px] h-[min(580px,84dvh)] sm:h-[min(640px,calc(100dvh-2.5rem))] bg-[#FAF9F6] border border-zinc-200/90 rounded-2xl flex flex-col shadow-2xl shadow-emerald-950/20 overscroll-contain overflow-hidden origin-bottom-right"
           >
-            {/* Compact Header */}
             <div className="shrink-0 px-3.5 py-2.5 bg-emerald-950 text-white flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 {messages.length > 0 ? (
@@ -791,7 +767,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
               </div>
             </div>
 
-            {/* Scrollable Messages Area — hidden scrollbar + strict overscroll containment */}
             <div
               ref={scrollRef}
               className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar px-3 py-3 space-y-2.5"
@@ -878,7 +853,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
                       )}
                     </div>
 
-                    {/* Matched product suggestion cards (up to 3) */}
                     {topSuggested.length > 0 && (
                       <div className="mt-2 w-full space-y-1.5">
                         <div className="flex items-center justify-between gap-2 px-0.5">
@@ -984,7 +958,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
                       </div>
                     )}
 
-                    {/* Follow-up prompt chips */}
                     {!isUser &&
                       msg.id === latestAssistantId &&
                       !loading &&
@@ -1007,7 +980,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
                 );
               })}
 
-              {/* Sleek Empty-State Launcher (no bulky intro bullet bubble) */}
               {messages.length === 0 && !loading && (
                 <div className="pt-2 space-y-4">
                   <div className="text-center px-2 pt-2 pb-1">
@@ -1072,7 +1044,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
                 </div>
               )}
 
-              {/* Initial waiting indicator before the first token streams in */}
               {loading &&
                 streamingMsgId &&
                 !messages.find((m) => m.id === streamingMsgId)?.text.trim() && (
@@ -1110,7 +1081,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
               )}
             </div>
 
-            {/* Cart awareness quick strip */}
             {cartItems.length > 0 && (
               <div className="shrink-0 px-3 py-2 bg-emerald-50/80 border-t border-emerald-100 flex items-center justify-between gap-2 text-[11.5px]">
                 <span className="flex items-center gap-1.5 text-emerald-950 font-medium truncate">
@@ -1150,7 +1120,6 @@ export function AiAssistantDrawer({ open, onClose }: AiAssistantDrawerProps) {
               </div>
             )}
 
-            {/* Compact Input Form */}
             <form
               onSubmit={handleSubmit}
               autoComplete="off"

@@ -76,7 +76,6 @@ export function Footer() {
 
   return (
     <footer className="cv-auto relative overflow-hidden bg-gradient-to-b from-[#07261b] via-[#041811] to-[#020c08] text-emerald-50/90 border-t border-emerald-900/60 mt-10 sm:mt-20">
-      {/* Subtle botanical ambient glow (desktop only to keep mobile scroll crisp) */}
       <div
         aria-hidden="true"
         className="hidden sm:block pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"
@@ -87,7 +86,6 @@ export function Footer() {
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Harvest Club Newsletter + First-Order Promo Banner */}
         <div className="py-9 sm:py-11 border-b border-emerald-800/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-lg space-y-1.5">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-emerald-300">
@@ -153,9 +151,7 @@ export function Footer() {
           </form>
         </div>
 
-        {/* Main 4-Column Directory */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-10 py-11 sm:py-14 border-b border-emerald-800/40">
-          {/* Column 1: Brand & Trust Promises */}
           <div className="lg:col-span-4 space-y-5">
             <Link to="/" className="inline-flex items-center gap-2.5 text-white group">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600/90 border border-emerald-400/40 text-white shadow-sm group-hover:bg-emerald-500 transition-colors">
@@ -181,7 +177,6 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Column 2: Marketplace */}
           <div className="lg:col-span-2">
             <h3 className="text-xs font-semibold uppercase tracking-widest text-emerald-300 mb-4">
               Marketplace
@@ -200,7 +195,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Partner Stores */}
           <div className="lg:col-span-3">
             <h3 className="text-xs font-semibold uppercase tracking-widest text-emerald-300 mb-4">
               Partner Stores
@@ -231,7 +225,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 4: Customer Care & Social */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-xs font-semibold uppercase tracking-widest text-emerald-300 mb-4">
               Customer Care
@@ -302,7 +295,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright & Payment Bar — right padding avoids floating Ask AI button */}
         <div className="py-6 sm:pr-32 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-emerald-200/55 text-center sm:text-left pb-20 sm:pb-6">
           <p>© {new Date().getFullYear()} GreenBasket Marketplace. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">

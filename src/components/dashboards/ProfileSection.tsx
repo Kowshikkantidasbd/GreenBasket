@@ -1,10 +1,3 @@
-/**
- * Shared Profile & Store Settings Section
- *
- * Lets signed-in users update their name, avatar, phone, and address, and lets
- * Store Managers update their store name, description, and banner image.
- */
-
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
@@ -237,7 +230,6 @@ export function ProfileSection() {
 
   return (
     <div className="rounded-2xl border border-zinc-200/90 bg-white overflow-hidden shadow-sm max-w-4xl">
-      {/* Cover Photo Banner — Edit control appears cleanly on hover/focus */}
       <div className="group relative h-44 sm:h-56 w-full bg-gradient-to-br from-[#16422F] via-[#1C513A] to-[#0E2B1E] overflow-hidden">
         {activeCover && !coverError ? (
           <img
@@ -253,7 +245,6 @@ export function ProfileSection() {
           </div>
         )}
 
-        {/* Subtle resting scrim + hover dim */}
         <div
           className="absolute inset-0 bg-gradient-to-t from-zinc-950/55 via-zinc-950/10 to-transparent transition-opacity duration-200 pointer-events-none"
           aria-hidden="true"
@@ -263,7 +254,6 @@ export function ProfileSection() {
           aria-hidden="true"
         />
 
-        {/* Hover-revealed Cover Edit Button */}
         <button
           type="button"
           onClick={openCoverModal}
@@ -274,7 +264,6 @@ export function ProfileSection() {
         </button>
       </div>
 
-      {/* Overlapping Profile Avatar (hover-revealed edit overlay) & Identity */}
       <div className="px-5 sm:px-7 pb-6 border-b border-zinc-100">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 relative z-10">
           <div className="flex flex-col sm:flex-row sm:items-end gap-4 min-w-0">
@@ -304,7 +293,6 @@ export function ProfileSection() {
                 </span>
               )}
 
-              {/* Hover-revealed Edit Overlay */}
               <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-zinc-950/60 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200">
                 <Camera className="h-5 w-5" aria-hidden="true" />
                 <span className="text-[11px] font-semibold tracking-wide">Edit Photo</span>
@@ -335,9 +323,7 @@ export function ProfileSection() {
         </div>
       </div>
 
-      {/* Main Profile Form */}
       <form onSubmit={handleSubmit} className="divide-y divide-zinc-100">
-        {/* Personal Information Section */}
         <section className="p-5 sm:p-7 space-y-4">
           <div>
             <h3 className="text-sm font-semibold text-zinc-900">Personal Information</h3>
@@ -390,7 +376,6 @@ export function ProfileSection() {
           </div>
         </section>
 
-        {/* Footer Action Bar */}
         <div className="px-5 sm:px-7 py-4 bg-[#FAF9F6]/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs text-zinc-500">
             {isDirty
@@ -424,7 +409,6 @@ export function ProfileSection() {
         </div>
       </form>
 
-      {/* Profile Photo Picker Modal */}
       {avatarModalOpen && (
         <div
           role="dialog"
@@ -548,7 +532,6 @@ export function ProfileSection() {
         </div>
       )}
 
-      {/* Cover Photo Picker Modal */}
       {coverModalOpen && (
         <div
           role="dialog"
@@ -584,7 +567,6 @@ export function ProfileSection() {
               <h3 className="text-base font-semibold text-zinc-900">Change Cover Photo</h3>
             </div>
 
-            {/* Live Draft Cover Preview */}
             <div className="relative h-32 w-full rounded-xl overflow-hidden border border-zinc-200 bg-emerald-950">
               {draftCover && !draftCoverError ? (
                 <img

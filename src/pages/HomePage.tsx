@@ -1,12 +1,3 @@
-/**
- * Storefront Home Page
- *
- * Displays the auto-advancing hero banner, featured groceries, active offers,
- * partner stores, benefits, and a quick how-it-works guide. Optimized for
- * crisp mobile layout and ultra-smooth 60fps scrolling (zero scroll observers,
- * CSS content-visibility on off-screen sections, and lightweight cards).
- */
-
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -186,7 +177,6 @@ export function HomePage() {
 
   return (
     <div className="space-y-9 sm:space-y-16 lg:space-y-20 pb-4">
-      {/* 1. Seamless Auto-Crossfading Hero Banner (no visible dots or abrupt swaps) */}
       <section aria-label="Featured Grocery Campaigns" className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-6">
         <div className="relative rounded-2xl overflow-hidden border border-zinc-200 bg-[#1B2A22] min-h-[200px] sm:min-h-[280px] md:min-h-[320px] lg:min-h-[420px] shadow-sm">
           {HERO_SLIDES.map((slide, idx) => {
@@ -208,7 +198,6 @@ export function HomePage() {
                   referrerPolicy="no-referrer"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
-                {/* Scrim keeps short white headline crisp over photography */}
                 <div
                   className="absolute inset-0 bg-gradient-to-t from-emerald-950/88 via-emerald-950/38 to-transparent sm:from-zinc-950/76 sm:via-zinc-950/24 sm:to-transparent"
                   aria-hidden="true"
@@ -251,7 +240,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. Featured Products (Compact 2-col mobile grid, 4-col desktop) */}
       <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-3 mb-4 sm:mb-7">
           <div className="min-w-0">
@@ -303,7 +291,6 @@ export function HomePage() {
         )}
       </section>
 
-      {/* 3. Special Offers (cv-auto skips off-screen paint during fast scroll) */}
       <section className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-7 lg:p-8">
           <div className="flex items-end justify-between gap-3 mb-4 sm:mb-7">
@@ -341,7 +328,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. Why Choose GreenBasket? */}
       <section className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-4 sm:mb-8">
           <p className="text-[11px] sm:text-xs font-medium text-emerald-800 mb-0.5 sm:mb-1.5">
@@ -377,7 +363,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. How GreenBasket Works */}
       <section className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="border-t border-zinc-200 pt-8 sm:pt-14">
           <div className="max-w-2xl mb-4 sm:mb-8">
@@ -401,7 +386,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. Partnered Local Grocery Stores (Compact 2×2 mobile grid, 4-col desktop) */}
       <section className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-3 mb-4 sm:mb-7">
           <div className="min-w-0">
