@@ -1,196 +1,248 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="100%" height="auto" role="img" aria-label="GreenBasket Smart Grocery Marketplace 3D Showcase">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="100%" height="auto" role="img" aria-label="GreenBasket 3D Holographic Marketplace Showcase">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#02110b" />
-      <stop offset="50%" stop-color="#06291c" />
-      <stop offset="100%" stop-color="#031610" />
+    <linearGradient id="fBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#010b07" />
+      <stop offset="48%" stop-color="#052418" />
+      <stop offset="100%" stop-color="#021116" />
     </linearGradient>
-    <radialGradient id="emeraldGlow" cx="72%" cy="46%" r="48%">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.34" />
-      <stop offset="55%" stop-color="#059669" stop-opacity="0.12" />
-      <stop offset="100%" stop-color="#02110b" stop-opacity="0" />
+    <radialGradient id="fAura1" cx="74%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.42" />
+      <stop offset="45%" stop-color="#059669" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#010b07" stop-opacity="0" />
     </radialGradient>
-    <radialGradient id="goldGlow" cx="25%" cy="80%" r="40%">
-      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18" />
-      <stop offset="100%" stop-color="#02110b" stop-opacity="0" />
+    <radialGradient id="fAura2" cx="18%" cy="22%" r="36%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#010b07" stop-opacity="0" />
     </radialGradient>
-    <linearGradient id="cardGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
-      <stop offset="100%" stop-color="#34d399" stop-opacity="0.04" />
+    <radialGradient id="fGoldAura" cx="55%" cy="84%" r="34%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#010b07" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="fGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" />
+      <stop offset="50%" stop-color="#6ee7b7" stop-opacity="0.07" />
+      <stop offset="100%" stop-color="#064e3b" stop-opacity="0.22" />
     </linearGradient>
-    <linearGradient id="cardLight" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.98" />
-      <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.92" />
+    <linearGradient id="fBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#34d399" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.45" />
     </linearGradient>
-    <linearGradient id="cubeTop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6ee7b7" />
+    <linearGradient id="fLightCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#ccfbee" />
+    </linearGradient>
+    <linearGradient id="fIsoTopG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a7f3d0" />
       <stop offset="100%" stop-color="#10b981" />
     </linearGradient>
-    <linearGradient id="cubeLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id="fIsoLeftG" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#059669" />
-      <stop offset="100%" stop-color="#065f46" />
+      <stop offset="100%" stop-color="#064e3b" />
     </linearGradient>
-    <linearGradient id="cubeRight" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id="fIsoRightG" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#047857" />
       <stop offset="100%" stop-color="#022c22" />
     </linearGradient>
-    <linearGradient id="goldTop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fde68a" />
+    <linearGradient id="fIsoGoldT" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
       <stop offset="100%" stop-color="#f59e0b" />
     </linearGradient>
-    <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000000" flood-opacity="0.55" />
+    <linearGradient id="fShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="50%" stop-color="#a7f3d0" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <filter id="fDeepShadow" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#000000" flood-opacity="0.72" />
     </filter>
-    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="0" stdDeviation="10" flood-color="#34d399" flood-opacity="0.45" />
+    <filter id="fNeon" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#34d399" flood-opacity="0.75" />
     </filter>
-    <clipPath id="roundFrame">
-      <rect x="0" y="0" width="1200" height="430" rx="26" />
+    <clipPath id="fClip">
+      <rect x="0" y="0" width="1200" height="470" rx="28" />
     </clipPath>
   </defs>
 
-  <g clip-path="url(#roundFrame)">
-    <!-- Base 3D Atmosphere -->
-    <rect width="1200" height="430" fill="url(#bgGrad)" />
-    <rect width="1200" height="430" fill="url(#emeraldGlow)" />
-    <rect width="1200" height="430" fill="url(#goldGlow)" />
+  <g clip-path="url(#fClip)">
+    <!-- Deep 3D Environment -->
+    <rect width="1200" height="470" fill="url(#fBg)" />
+    <rect width="1200" height="470" fill="url(#fAura1)" />
+    <rect width="1200" height="470" fill="url(#fAura2)" />
+    <rect width="1200" height="470" fill="url(#fGoldAura)" />
 
-    <!-- 3D Perspective Floor Grid -->
-    <g stroke="#34d399" stroke-opacity="0.11" stroke-width="1">
-      <line x1="0" y1="365" x2="1200" y2="365" />
-      <line x1="0" y1="388" x2="1200" y2="388" />
-      <line x1="0" y1="414" x2="1200" y2="414" />
-      <line x1="600" y1="320" x2="120" y2="430" />
-      <line x1="600" y1="320" x2="320" y2="430" />
-      <line x1="600" y1="320" x2="500" y2="430" />
-      <line x1="600" y1="320" x2="700" y2="430" />
-      <line x1="600" y1="320" x2="880" y2="430" />
-      <line x1="600" y1="320" x2="1080" y2="430" />
+    <!-- Horizon Radial Glow -->
+    <ellipse cx="600" cy="348" rx="580" ry="24" fill="#10b981" fill-opacity="0.14" />
+
+    <!-- 3D Perspective Floor Mesh -->
+    <g stroke="#34d399" stroke-opacity="0.16" stroke-width="1">
+      <line x1="0" y1="358" x2="1200" y2="358" />
+      <line x1="0" y1="378" x2="1200" y2="378" />
+      <line x1="0" y1="402" x2="1200" y2="402" />
+      <line x1="0" y1="432" x2="1200" y2="432" />
+      <line x1="600" y1="340" x2="20" y2="470" />
+      <line x1="600" y1="340" x2="200" y2="470" />
+      <line x1="600" y1="340" x2="380" y2="470" />
+      <line x1="600" y1="340" x2="520" y2="470" />
+      <line x1="600" y1="340" x2="680" y2="470" />
+      <line x1="600" y1="340" x2="820" y2="470" />
+      <line x1="600" y1="340" x2="1000" y2="470" />
+      <line x1="600" y1="340" x2="1180" y2="470" />
     </g>
 
-    <!-- Subtle Corner Border Frame -->
-    <rect x="1.5" y="1.5" width="1197" height="427" rx="25" fill="none" stroke="#34d399" stroke-opacity="0.28" stroke-width="2" />
+    <!-- Orbital Holo Rings Behind Right Showcase -->
+    <ellipse cx="890" cy="225" rx="255" ry="96" fill="none" stroke="#34d399" stroke-opacity="0.22" stroke-width="1.5" transform="rotate(-14 890 225)" />
+    <ellipse cx="890" cy="225" rx="215" ry="74" fill="none" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1.2" stroke-dasharray="8 8" transform="rotate(10 890 225)" />
 
-    <!-- Left 3D Extruded Title Slab -->
-    <!-- Depth Extrusion Layer -->
-    <rect x="52" y="58" width="545" height="314" rx="24" fill="#010906" fill-opacity="0.7" />
-    <rect x="46" y="48" width="545" height="314" rx="24" fill="url(#cardGlass)" stroke="#6ee7b7" stroke-opacity="0.32" stroke-width="1.5" filter="url(#shadow3d)" />
+    <!-- Floating Ambient Particles -->
+    <g fill="#a7f3d0">
+      <circle cx="595" cy="76" r="2.5" opacity="0.7">
+        <animate attributeName="cy" values="76;64;76" dur="4s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="1142" cy="118" r="3" opacity="0.65">
+        <animate attributeName="cy" values="118;104;118" dur="3.4s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="628" cy="368" r="2.5" fill="#fbbf24" opacity="0.75">
+        <animate attributeName="cy" values="368;355;368" dur="3.7s" repeatCount="indefinite" />
+      </circle>
+    </g>
 
-    <!-- Live Pill -->
-    <rect x="76" y="76" width="292" height="30" rx="15" fill="#064e3b" stroke="#34d399" stroke-opacity="0.55" stroke-width="1" />
-    <circle cx="94" cy="91" r="5" fill="#34d399" filter="url(#softGlow)">
-      <animate attributeName="opacity" values="1;0.45;1" dur="2.2s" repeatCount="indefinite" />
+    <!-- Outer Beveled Frame -->
+    <rect x="2" y="2" width="1196" height="466" rx="27" fill="none" stroke="url(#fBevel)" stroke-width="2" />
+
+    <!-- LEFT: 3D Extruded Multi-Layer Command Slab -->
+    <g filter="url(#fDeepShadow)">
+      <!-- Thick 3D Extrusion Bottom & Right Edge -->
+      <rect x="58" y="64" width="548" height="342" rx="26" fill="#01120b" stroke="#065f46" stroke-width="1.5" />
+      <rect x="51" y="57" width="548" height="342" rx="26" fill="#022015" />
+      <!-- Foreground Glass Slab -->
+      <rect x="44" y="48" width="548" height="342" rx="26" fill="url(#fGlass)" stroke="url(#fBevel)" stroke-width="2" />
+      <!-- Specular Top Highlight Strip -->
+      <line x1="72" y1="50" x2="564" y2="50" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5" />
+      <!-- Animated Hologram Shimmer -->
+      <rect x="-180" y="48" width="160" height="342" fill="url(#fShimmer)" transform="skewX(-18)">
+        <animate attributeName="x" values="-220;760" dur="5.5s" repeatCount="indefinite" />
+      </rect>
+    </g>
+
+    <!-- Live Status Pill (3D Raised) -->
+    <rect x="76" y="76" width="318" height="32" rx="16" fill="#011a11" />
+    <rect x="74" y="73" width="318" height="32" rx="16" fill="#064e3b" stroke="#34d399" stroke-opacity="0.7" stroke-width="1.2" />
+    <circle cx="94" cy="89" r="5.5" fill="#34d399" filter="url(#fNeon)">
+      <animate attributeName="r" values="4.5;6;4.5" dur="2s" repeatCount="indefinite" />
     </circle>
-    <text x="108" y="95" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2" fill="#a7f3d0">FRONTEND CLIENT • LIVE ON VERCEL</text>
+    <text x="110" y="93" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.4" fill="#ecfdf5">SMART GROCERY UI • LIVE ON VERCEL</text>
 
-    <!-- Main 3D Title -->
-    <text x="76" y="156" font-family="Georgia, 'Times New Roman', serif" font-size="52" font-weight="700" fill="#022c22" transform="translate(3,4)">GreenBasket</text>
-    <text x="76" y="156" font-family="Georgia, 'Times New Roman', serif" font-size="52" font-weight="700" fill="#ffffff">Green<tspan fill="#34d399">Basket</tspan></text>
+    <!-- 3D Extruded Typography -->
+    <text x="74" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="700" fill="#011910" transform="translate(4,5)">GreenBasket</text>
+    <text x="74" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="700" fill="#043d2a" transform="translate(2,2.5)">GreenBasket</text>
+    <text x="74" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="700" fill="#ffffff">Green<tspan fill="#34d399">Basket</tspan></text>
 
-    <text x="76" y="191" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="17" font-weight="500" fill="#d1fae5">Smart Organic Grocery Marketplace &amp; Delivery UI</text>
-    <text x="76" y="218" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" fill="#9ca3af">Multi-store organic shopping, Direct Buy Now, live seller notifications,</text>
-    <text x="76" y="238" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" fill="#9ca3af">role-isolated dashboards, Stripe Checkout &amp; real-time AI Assistant.</text>
+    <text x="74" y="196" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="17.5" font-weight="600" fill="#d1fae5">Farm-Fresh Organic Marketplace &amp; Delivery App</text>
+    <text x="74" y="224" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" fill="#9ca3af">4 partner organic stores, Direct Buy Now checkout, live order bell</text>
+    <text x="74" y="244" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" fill="#9ca3af">notifications, 3 role-isolated dashboards &amp; streaming AI concierge.</text>
 
-    <!-- 3D Extruded Tech Pills Row -->
-    <g font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700">
-      <!-- Pill 1 -->
-      <rect x="78" y="268" width="96" height="32" rx="10" fill="#022c22" />
-      <rect x="76" y="264" width="96" height="32" rx="10" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-opacity="0.6" />
-      <text x="124" y="284" text-anchor="middle" fill="#ecfdf5">React 19</text>
-      <!-- Pill 2 -->
-      <rect x="184" y="268" width="112" height="32" rx="10" fill="#022c22" />
-      <rect x="182" y="264" width="112" height="32" rx="10" fill="#0ea5e9" fill-opacity="0.2" stroke="#38bdf8" stroke-opacity="0.6" />
-      <text x="238" y="284" text-anchor="middle" fill="#e0f2fe">TypeScript</text>
-      <!-- Pill 3 -->
-      <rect x="306" y="268" width="92" height="32" rx="10" fill="#022c22" />
-      <rect x="304" y="264" width="92" height="32" rx="10" fill="#8b5cf6" fill-opacity="0.22" stroke="#a78bfa" stroke-opacity="0.6" />
-      <text x="350" y="284" text-anchor="middle" fill="#ede9fe">Vite 8</text>
-      <!-- Pill 4 -->
-      <rect x="408" y="268" width="122" height="32" rx="10" fill="#022c22" />
-      <rect x="406" y="264" width="122" height="32" rx="10" fill="#14b8a6" fill-opacity="0.22" stroke="#2dd4bf" stroke-opacity="0.6" />
-      <text x="467" y="284" text-anchor="middle" fill="#ccfbf1">Tailwind v4</text>
+    <!-- Raised 3D Keycap Tech Badges -->
+    <g font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="800">
+      <rect x="76" y="274" width="98" height="36" rx="11" fill="#022c22" />
+      <rect x="74" y="269" width="98" height="36" rx="11" fill="#10b981" fill-opacity="0.28" stroke="#6ee7b7" stroke-width="1.2" />
+      <text x="123" y="291" text-anchor="middle" fill="#ffffff">React 19</text>
+
+      <rect x="184" y="274" width="112" height="36" rx="11" fill="#082f49" />
+      <rect x="182" y="269" width="112" height="36" rx="11" fill="#0ea5e9" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="1.2" />
+      <text x="238" y="291" text-anchor="middle" fill="#ffffff">TypeScript 7</text>
+
+      <rect x="306" y="274" width="92" height="36" rx="11" fill="#2e1065" />
+      <rect x="304" y="269" width="92" height="36" rx="11" fill="#8b5cf6" fill-opacity="0.28" stroke="#c4b5fd" stroke-width="1.2" />
+      <text x="350" y="291" text-anchor="middle" fill="#ffffff">Vite 8</text>
+
+      <rect x="408" y="274" width="144" height="36" rx="11" fill="#042f2e" />
+      <rect x="406" y="269" width="144" height="36" rx="11" fill="#14b8a6" fill-opacity="0.28" stroke="#5eead4" stroke-width="1.2" />
+      <text x="478" y="291" text-anchor="middle" fill="#ffffff">Tailwind CSS v4</text>
     </g>
 
-    <!-- Secondary Stats Strip -->
-    <g font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#a7f3d0">
-      <text x="76" y="334">4 Partner Stores</text>
-      <text x="196" y="334">•</text>
-      <text x="214" y="334">3 Role Dashboards</text>
-      <text x="346" y="334">•</text>
-      <text x="364" y="334">SSE AI Concierge</text>
-    </g>
+    <!-- Bottom Depth Bar inside Left Card -->
+    <rect x="74" y="324" width="478" height="42" rx="12" fill="#011810" fill-opacity="0.72" stroke="#34d399" stroke-opacity="0.28" />
+    <text x="94" y="349" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#6ee7b7">Motion 15  •  Recharts 3  •  Router v7  •  Stripe + COD</text>
 
-    <!-- Right Side: 3D Isometric Layered Showcase -->
-    <g transform="translate(650, 46)">
-      <!-- Floating 3D Isometric Cube Top-Right -->
-      <g transform="translate(415, 22)">
-        <animateTransform attributeName="transform" type="translate" values="415,22; 415,12; 415,22" dur="4.2s" repeatCount="indefinite" />
-        <polygon points="32,0 64,18 32,36 0,18" fill="url(#cubeTop)" />
-        <polygon points="0,18 32,36 32,72 0,54" fill="url(#cubeLeft)" />
-        <polygon points="64,18 32,36 32,72 64,54" fill="url(#cubeRight)" />
+    <!-- RIGHT: Multi-Plane 3D Isometric Product Scene -->
+    <g transform="translate(632, 32)">
+      <!-- Background Tilted 3D Analytics Card (Depth Plane 1) -->
+      <g transform="translate(135, 10) skewY(-8)" filter="url(#fDeepShadow)">
+        <rect x="8" y="8" width="290" height="175" rx="20" fill="#011810" />
+        <rect x="0" y="0" width="290" height="175" rx="20" fill="#064e3b" fill-opacity="0.88" stroke="#6ee7b7" stroke-opacity="0.65" stroke-width="1.5" />
+        <text x="20" y="30" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="800" fill="#a7f3d0">RECHARTS LIVE ANALYTICS</text>
+        <polyline points="20,128 62,108 106,116 150,82 198,94 242,58 270,66" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" />
+        <polygon points="20,128 62,108 106,116 150,82 198,94 242,58 270,66 270,152 20,152" fill="#10b981" fill-opacity="0.18" />
+        <circle cx="242" cy="58" r="5" fill="#fde047" />
       </g>
 
-      <!-- Floating 3D Gold Accent Cube Bottom-Left -->
-      <g transform="translate(8, 255)">
-        <animateTransform attributeName="transform" type="translate" values="8,255; 8,246; 8,255" dur="3.6s" repeatCount="indefinite" />
-        <polygon points="22,0 44,13 22,26 0,13" fill="url(#goldTop)" />
-        <polygon points="0,13 22,26 22,52 0,39" fill="#d97706" />
-        <polygon points="44,13 22,26 22,52 44,39" fill="#92400e" />
+      <!-- Floating 3D Isometric Emerald Cube (Top Right) -->
+      <g transform="translate(454, 18)">
+        <animateTransform attributeName="transform" type="translate" values="454,18; 454,6; 454,18" dur="4s" repeatCount="indefinite" />
+        <polygon points="34,0 68,20 34,40 0,20" fill="url(#fIsoTopG)" stroke="#ecfdf5" stroke-opacity="0.5" />
+        <polygon points="0,20 34,40 34,80 0,60" fill="url(#fIsoLeftG)" />
+        <polygon points="68,20 34,40 34,80 68,60" fill="url(#fIsoRightG)" />
       </g>
 
-      <!-- Isometric Base Platform -->
-      <g transform="translate(42, 42)" filter="url(#shadow3d)">
-        <!-- Back Extruded Depth Layer -->
-        <rect x="26" y="24" width="380" height="252" rx="22" fill="#022c22" stroke="#10b981" stroke-opacity="0.35" transform="skewY(-5)" />
-        <!-- Main 3D Tilted Storefront Card -->
-        <rect x="10" y="10" width="380" height="252" rx="22" fill="url(#cardLight)" stroke="#ffffff" stroke-width="2" transform="skewY(-5)" />
+      <!-- Foreground Elevated 3D Tilted Storefront App Card (Depth Plane 2) -->
+      <g transform="translate(26, 78) skewY(-6)" filter="url(#fDeepShadow)">
+        <!-- Extruded 3D Side & Bottom Walls -->
+        <rect x="18" y="18" width="386" height="252" rx="24" fill="#012418" />
+        <rect x="9" y="9" width="386" height="252" rx="24" fill="#059669" />
+        <!-- Crisp Front Face -->
+        <rect x="0" y="0" width="386" height="252" rx="24" fill="url(#fLightCard)" stroke="#ffffff" stroke-width="2" />
 
-        <!-- Top Navbar Inside 3D Card -->
-        <g transform="skewY(-5)">
-          <rect x="28" y="28" width="344" height="34" rx="10" fill="#064e3b" />
-          <circle cx="48" cy="45" r="7" fill="#34d399" />
-          <text x="64" y="49" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#ffffff">GreenBasket</text>
-          <rect x="242" y="36" width="54" height="18" rx="9" fill="#10b981" />
-          <text x="269" y="48.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700" fill="#022c22">Shop</text>
-          <rect x="304" y="36" width="56" height="18" rx="9" fill="#ecfdf5" fill-opacity="0.2" />
-          <text x="332" y="48.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">Orders</text>
+        <!-- Top Navbar Inside 3D App -->
+        <rect x="16" y="16" width="354" height="36" rx="11" fill="#064e3b" />
+        <circle cx="36" cy="34" r="7.5" fill="#34d399" />
+        <text x="52" y="38.5" font-family="Georgia, serif" font-size="13.5" font-weight="700" fill="#ffffff">GreenBasket Storefront</text>
+        <rect x="292" y="25" width="66" height="18" rx="9" fill="#10b981" />
+        <text x="325" y="37" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="800" fill="#022c22">4 Stores</text>
 
-          <!-- Product Card 1 inside 3D UI -->
-          <rect x="28" y="76" width="164" height="106" rx="14" fill="#ffffff" stroke="#a7f3d0" />
-          <rect x="38" y="86" width="144" height="46" rx="10" fill="#d1fae5" />
-          <circle cx="110" cy="109" r="14" fill="#f59e0b" />
-          <path d="M110 92 C116 86, 124 89, 118 96 Z" fill="#059669" />
-          <text x="40" y="149" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#064e3b">Alphonso Mangoes</text>
-          <text x="40" y="167" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#059669">$9.25</text>
-          <rect x="114" y="154" width="66" height="20" rx="8" fill="#064e3b" />
-          <text x="147" y="167.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">Buy Now</text>
+        <!-- Product Card A -->
+        <rect x="18" y="66" width="168" height="114" rx="15" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5" />
+        <rect x="28" y="76" width="148" height="50" rx="11" fill="#d1fae5" />
+        <circle cx="102" cy="101" r="15" fill="#f59e0b" />
+        <path d="M102 84 C110 78, 118 82, 110 89 Z" fill="#059669" />
+        <text x="30" y="144" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="800" fill="#064e3b">Alphonso Mangoes</text>
+        <text x="30" y="164" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#059669">$9.25</text>
+        <rect x="106" y="150" width="68" height="22" rx="8" fill="#064e3b" />
+        <text x="140" y="164.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">Buy Now</text>
 
-          <!-- Product Card 2 inside 3D UI -->
-          <rect x="206" y="76" width="166" height="106" rx="14" fill="#ffffff" stroke="#a7f3d0" />
-          <rect x="216" y="86" width="146" height="46" rx="10" fill="#ecfdf5" />
-          <rect x="275" y="96" width="28" height="26" rx="6" fill="#059669" />
-          <text x="218" y="149" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#064e3b">Highland Coffee</text>
-          <text x="218" y="167" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#059669">$12.90</text>
-          <rect x="294" y="154" width="66" height="20" rx="8" fill="#10b981" />
-          <text x="327" y="167.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700" fill="#022c22">+ Cart</text>
+        <!-- Product Card B -->
+        <rect x="200" y="66" width="168" height="114" rx="15" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5" />
+        <rect x="210" y="76" width="148" height="50" rx="11" fill="#ecfdf5" />
+        <rect x="270" y="88" width="28" height="26" rx="7" fill="#047857" />
+        <text x="212" y="144" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="800" fill="#064e3b">Highland Coffee</text>
+        <text x="212" y="164" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#059669">$12.90</text>
+        <rect x="290" y="150" width="68" height="22" rx="8" fill="#10b981" />
+        <text x="324" y="164.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="800" fill="#022c22">+ Add Cart</text>
 
-          <!-- Analytics Sparkline Strip -->
-          <rect x="28" y="194" width="344" height="52" rx="12" fill="#064e3b" fill-opacity="0.08" stroke="#6ee7b7" />
-          <text x="42" y="214" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#065f46">Live Order &amp; Analytics Feed</text>
-          <polyline points="44,234 92,226 140,231 190,218 242,224 295,210 354,214" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        </g>
+        <!-- Bottom Coupon & Live Delivery Ribbon -->
+        <rect x="18" y="192" width="350" height="44" rx="12" fill="#064e3b" fill-opacity="0.1" stroke="#34d399" />
+        <text x="32" y="212" font-family="Segoe UI, sans-serif" font-size="11" font-weight="800" fill="#064e3b">GREEN10 Active • 10% Off $20+ • Stripe &amp; COD</text>
+        <rect x="32" y="220" width="220" height="5" rx="2.5" fill="#10b981" />
       </g>
 
-      <!-- Floating Elevated 3D AI Assistant Bubble -->
-      <g transform="translate(268, 232)" filter="url(#shadow3d)">
-        <animateTransform attributeName="transform" type="translate" values="268,232; 268,225; 268,232" dur="3.8s" repeatCount="indefinite" />
-        <rect x="4" y="5" width="212" height="72" rx="16" fill="#022c22" />
-        <rect x="0" y="0" width="212" height="72" rx="16" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
-        <circle cx="24" cy="24" r="10" fill="#34d399" />
-        <text x="24" y="28" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" font-weight="800" fill="#022c22">AI</text>
-        <text x="42" y="27" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#ffffff">GreenBasket AI</text>
-        <text x="16" y="49" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#a7f3d0">Save 10% with GREEN10 • Instant SSE</text>
-        <rect x="16" y="56" width="84" height="5" rx="2.5" fill="#34d399" fill-opacity="0.7" />
+      <!-- Floating 3D Gold Cube Bottom-Left -->
+      <g transform="translate(-8, 290)">
+        <animateTransform attributeName="transform" type="translate" values="-8,290; -8,278; -8,290" dur="3.5s" repeatCount="indefinite" />
+        <polygon points="24,0 48,14 24,28 0,14" fill="url(#fIsoGoldT)" />
+        <polygon points="0,14 24,28 24,56 0,42" fill="#d97706" />
+        <polygon points="48,14 24,28 24,56 48,42" fill="#92400e" />
+      </g>
+
+      <!-- Foreground Floating 3D AI Concierge Card (Depth Plane 3) -->
+      <g transform="translate(274, 286)" filter="url(#fDeepShadow)">
+        <animateTransform attributeName="transform" type="translate" values="274,286; 274,276; 274,286" dur="3.9s" repeatCount="indefinite" />
+        <rect x="7" y="8" width="236" height="82" rx="18" fill="#011a11" />
+        <rect x="0" y="0" width="236" height="82" rx="18" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.8" />
+        <circle cx="28" cy="28" r="12" fill="#34d399" filter="url(#fNeon)" />
+        <text x="28" y="32" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="900" fill="#022c22">AI</text>
+        <text x="48" y="31" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="800" fill="#ffffff">GreenBasket AI SSE</text>
+        <text x="18" y="54" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#a7f3d0">Real-time store, coupon &amp; order help</text>
+        <rect x="18" y="64" width="128" height="5" rx="2.5" fill="#34d399" />
       </g>
     </g>
   </g>

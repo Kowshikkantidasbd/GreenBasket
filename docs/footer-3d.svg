@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 150" width="100%" height="auto" role="img" aria-label="GreenBasket 3D Horizon Footer">
+  <defs>
+    <linearGradient id="fFootBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#02110b" />
+      <stop offset="50%" stop-color="#063423" />
+      <stop offset="100%" stop-color="#02110b" />
+    </linearGradient>
+    <linearGradient id="fWave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.15" />
+      <stop offset="50%" stop-color="#34d399" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+  <rect width="1160" height="150" rx="22" fill="url(#fFootBg)" stroke="#34d399" stroke-opacity="0.3" stroke-width="1.5" />
+  <path d="M0 110 Q 290 68, 580 105 T 1160 95 L 1160 150 L 0 150 Z" fill="url(#fWave)" fill-opacity="0.32" />
+  <text x="580" y="62" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="700" fill="#ffffff">Green<tspan fill="#34d399">Basket</tspan> Marketplace</text>
+  <text x="580" y="92" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#a7f3d0">Fresh Organic Harvest • Multi-Store Delivery • Powered by React 19 &amp; GreenBasket-API</text>
+</svg>
