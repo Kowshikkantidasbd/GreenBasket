@@ -122,17 +122,8 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Mobile Notifications Bell */}
-          <div className="md:hidden">
-            <NotificationCenter />
-          </div>
-
-          {/* Desktop Notifications Bell (left of account menu when logged in) */}
-          {user && (
-            <div className="hidden md:block">
-              <NotificationCenter />
-            </div>
-          )}
+          {/* Notifications Bell (visible only when logged in) */}
+          {user && <NotificationCenter />}
 
           {user ? (
             <div className="relative hidden md:block" ref={dropdownRef}>
@@ -221,7 +212,6 @@ export function Navbar() {
             </div>
           ) : (
             <div className="hidden md:flex items-center gap-2">
-              <NotificationCenter />
               <NavLink
                 to="/login"
                 className={({ isActive }) =>
