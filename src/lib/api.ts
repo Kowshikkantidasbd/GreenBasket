@@ -126,9 +126,8 @@ export function buildApiHeaders(options: RequestInit = {}): Headers {
   return headers;
 }
 
-async function performFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
+async function executeFetch<T>(targetUrl: string, options: RequestInit = {}): Promise<T> {
   const headers = buildApiHeaders(options);
-  const targetUrl = resolveApiUrl(url);
 
   const res = await fetch(targetUrl, {
     ...options,
@@ -155,6 +154,43 @@ async function performFetch<T>(url: string, options: RequestInit = {}): Promise<
   }
 
   return data as T;
+}
+
+function isTransientFetchError(err: unknown): boolean {
+  if (err instanceof ApiError) {
+    return err.status === 502 || err.status === 503 || err.status === 504;
+  }
+  return err instanceof TypeError;
+}
+
+async function performFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method || 'GET').toUpperCase();
+  const targetUrl = resolveApiUrl(url);
+
+  try {
+    return await executeFetch<T>(targetUrl, options);
+  } catch (err) {
+    if (method !== 'GET' || options.signal?.aborted || !isTransientFetchError(err)) {
+      throw err;
+    }
+
+    // Retry transient cold-start / mobile network errors once on the primary URL
+    await new Promise((r) => setTimeout(r, 350));
+    try {
+      return await executeFetch<T>(targetUrl, options);
+    } catch (retryErr) {
+      // For public GET endpoints when cross-origin API fails on network, fall back to same-origin rewrite (/api/*)
+      if (
+        isPublicCacheableGet(url, options) &&
+        API_BASE_URL &&
+        targetUrl !== url &&
+        retryErr instanceof TypeError
+      ) {
+        return executeFetch<T>(url, options);
+      }
+      throw retryErr;
+    }
+  }
 }
 
 export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
