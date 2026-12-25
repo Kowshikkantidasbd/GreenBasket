@@ -111,7 +111,7 @@ export function RegisterPage() {
     setFormErrors([]);
     try {
       setSubmitting(true);
-      const user = await googleLogin({ role });
+      const user = await googleLogin({ role, mode: 'register' });
       if (user) {
         showToast(`Signed in with Google as ${user.name}.`, 'success');
         navigate('/dashboard');
@@ -129,7 +129,7 @@ export function RegisterPage() {
     photoUrl.trim().startsWith('http://') || photoUrl.trim().startsWith('https://');
 
   return (
-    <section className="relative min-h-dvh w-full flex flex-col justify-between overflow-hidden px-4 sm:px-6 py-4 sm:py-5">
+    <section className="relative min-h-dvh w-full flex flex-col justify-between overflow-hidden px-4 sm:px-6 py-3 sm:py-3.5">
       {/* Full-bleed Fixed Atmospheric Background (zero bottom bleed or scrollbar gap) */}
       <div className="fixed inset-0 z-0 overflow-hidden bg-[#0B2419]" aria-hidden="true">
         <img
@@ -168,38 +168,23 @@ export function RegisterPage() {
       </header>
 
       {/* Centered Elevated Registration Card */}
-      <div className="relative z-10 flex-1 flex items-center justify-center py-4 sm:py-6">
+      <div className="relative z-10 flex-1 flex items-center justify-center py-2.5 sm:py-3">
         <motion.div
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-[490px] rounded-3xl border border-white/80 bg-white/97 backdrop-blur-xl p-5 sm:p-7 shadow-2xl shadow-black/35 space-y-4"
+          className="w-full max-w-[510px] rounded-3xl border border-white/80 bg-white/97 backdrop-blur-xl p-5 sm:p-6 shadow-2xl shadow-black/35 space-y-3"
         >
-          {/* Mode Switch + Heading */}
-          <div className="space-y-3">
-            <div className="flex p-1 rounded-xl bg-zinc-100 border border-zinc-200/70">
-              <Link
-                to="/login"
-                className="flex-1 text-center py-1.5 rounded-lg text-zinc-600 hover:text-zinc-900 text-xs font-medium transition-colors"
-              >
-                Sign In
-              </Link>
-              <span className="flex-1 text-center py-1.5 rounded-lg bg-white text-emerald-950 text-xs font-semibold shadow-xs">
-                Create Account
-              </span>
-            </div>
-
-            <div>
-              <h1 className="font-display text-2xl sm:text-[26px] font-semibold text-zinc-900 leading-tight">
-                Join GreenBasket
-              </h1>
-              <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
-                Start shopping fresh groceries or manage your neighborhood store.
-              </p>
-            </div>
+          <div>
+            <h1 className="font-display text-2xl sm:text-[26px] font-semibold text-zinc-900 leading-tight">
+              Join GreenBasket
+            </h1>
+            <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
+              Start shopping fresh groceries or manage your neighborhood store.
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-3">
+          <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
             {/* Role Selector Cards */}
             <div>
               <span className="block text-xs font-semibold text-zinc-700 mb-1.5">
@@ -294,7 +279,10 @@ export function RegisterPage() {
                     required
                     autoComplete="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (formErrors.length > 0) setFormErrors([]);
+                    }}
                     placeholder="you@example.com"
                     className="w-full rounded-xl border border-zinc-300 bg-white pl-9 pr-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition-all"
                   />
@@ -317,7 +305,10 @@ export function RegisterPage() {
                     type="text"
                     required
                     value={storeName}
-                    onChange={(e) => setStoreName(e.target.value)}
+                    onChange={(e) => {
+                      setStoreName(e.target.value);
+                      if (formErrors.length > 0) setFormErrors([]);
+                    }}
                     placeholder="Oakwood Organic Grocer"
                     className="w-full rounded-xl border border-zinc-300 bg-white pl-9 pr-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition-all"
                   />
@@ -416,18 +407,28 @@ export function RegisterPage() {
             {formErrors.length > 0 && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800 space-y-0.5"
+                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-800 space-y-1"
               >
                 {formErrors.map((err) => (
                   <p key={err}>{err}</p>
                 ))}
+                {formErrors.some((err) => /already exists/i.test(err)) && (
+                  <Link
+                    to="/login"
+                    state={{ registeredEmail: email.trim().toLowerCase() }}
+                    className="inline-flex items-center gap-1 font-semibold text-emerald-900 hover:underline pt-0.5"
+                  >
+                    <span>Log in instead</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             )}
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60 transition-all shadow-sm cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60 transition-all shadow-sm cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -451,7 +452,7 @@ export function RegisterPage() {
             type="button"
             onClick={handleGoogleRegister}
             disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl border border-zinc-300 bg-white text-sm font-semibold text-zinc-800 hover:bg-zinc-50 hover:border-zinc-400 active:scale-[0.99] transition-all cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2 rounded-xl border border-zinc-300 bg-white text-sm font-semibold text-zinc-800 hover:bg-zinc-50 hover:border-zinc-400 active:scale-[0.99] transition-all cursor-pointer"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
               <path

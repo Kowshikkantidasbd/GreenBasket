@@ -83,7 +83,7 @@ function LayoutChrome({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
       {!isAuthPage && <Navbar />}
-      <main className="flex-1 w-full">{children}</main>
+      <main className="flex-1">{children}</main>
       {!isAuthPage && <Footer />}
 
       {!isAuthPage && !aiOpen && (

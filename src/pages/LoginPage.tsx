@@ -97,7 +97,7 @@ export function LoginPage() {
   };
 
   return (
-    <section className="relative min-h-dvh w-full flex flex-col justify-between overflow-hidden px-4 sm:px-6 py-4 sm:py-6">
+    <section className="relative min-h-dvh w-full flex flex-col justify-between overflow-hidden px-4 sm:px-6 py-3 sm:py-4">
       {/* Full-bleed Fixed Atmospheric Background (zero bottom bleed or scrollbar gap) */}
       <div className="fixed inset-0 z-0 overflow-hidden bg-[#0B2419]" aria-hidden="true">
         <img
@@ -136,39 +136,23 @@ export function LoginPage() {
       </header>
 
       {/* Centered Elevated Login Card */}
-      <div className="relative z-10 flex-1 flex items-center justify-center py-6 sm:py-8">
+      <div className="relative z-10 flex-1 flex items-center justify-center py-3 sm:py-4">
         <motion.div
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-[440px] rounded-3xl border border-white/80 bg-white/97 backdrop-blur-xl p-6 sm:p-8 shadow-2xl shadow-black/35 space-y-5"
+          className="w-full max-w-[440px] rounded-3xl border border-white/80 bg-white/97 backdrop-blur-xl p-5 sm:p-6 shadow-2xl shadow-black/35 space-y-4"
         >
-          {/* Header + Clean Mode Switch */}
-          <div className="space-y-4">
-            <div className="flex p-1 rounded-xl bg-zinc-100 border border-zinc-200/70">
-              <span className="flex-1 text-center py-1.5 rounded-lg bg-white text-emerald-950 text-xs font-semibold shadow-xs">
-                Sign In
-              </span>
-              <Link
-                to="/register"
-                state={{ from: redirectTo }}
-                className="flex-1 text-center py-1.5 rounded-lg text-zinc-600 hover:text-zinc-900 text-xs font-medium transition-colors"
-              >
-                Create Account
-              </Link>
-            </div>
-
-            <div>
-              <h1 className="font-display text-2xl sm:text-[26px] font-semibold text-zinc-900 leading-tight">
-                Sign in to GreenBasket
-              </h1>
-              <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-                Access your orders, saved basket, or store dashboard.
-              </p>
-            </div>
+          <div>
+            <h1 className="font-display text-2xl sm:text-[26px] font-semibold text-zinc-900 leading-tight">
+              Sign in to GreenBasket
+            </h1>
+            <p className="text-xs sm:text-sm text-zinc-500 mt-1">
+              Access your orders, saved basket, or store dashboard.
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
               <label htmlFor="login-email" className="block text-xs font-semibold text-zinc-700 mb-1.5">
                 Email Address

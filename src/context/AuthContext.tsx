@@ -28,7 +28,12 @@ interface AuthContextValue {
     storeName?: string;
     autoSignIn?: boolean;
   }) => Promise<PublicUser>;
-  googleLogin: (payload?: { name?: string; email?: string; role?: 'customer' | 'manager' }) => Promise<PublicUser | null>;
+  googleLogin: (payload?: {
+    name?: string;
+    email?: string;
+    role?: 'customer' | 'manager';
+    mode?: 'login' | 'register';
+  }) => Promise<PublicUser | null>;
   claimAdmin: (payload: { name: string; email: string; password: string }) => Promise<PublicUser>;
   logout: () => Promise<void>;
   updateProfile: (payload: {
@@ -121,10 +126,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const googleLogin = useCallback(
-    async (payload?: { name?: string; email?: string; role?: 'customer' | 'manager' }) => {
+    async (payload?: {
+      name?: string;
+      email?: string;
+      role?: 'customer' | 'manager';
+      mode?: 'login' | 'register';
+    }) => {
       const role = payload?.role === 'manager' ? 'manager' : 'customer';
+      const mode = payload?.mode === 'register' ? 'register' : 'login';
       const startUrl = resolveApiUrl(
-        `/api/auth/google/start?role=${encodeURIComponent(role)}&openerOrigin=${encodeURIComponent(window.location.origin)}`
+        `/api/auth/google/start?role=${encodeURIComponent(role)}&mode=${encodeURIComponent(mode)}&openerOrigin=${encodeURIComponent(window.location.origin)}`
       );
       const expectedPopupOrigin = new URL(startUrl, window.location.origin).origin;
 
