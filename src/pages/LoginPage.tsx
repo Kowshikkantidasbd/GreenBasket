@@ -358,7 +358,7 @@ export function LoginPage() {
                   required
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
-                  placeholder="admin@greenbasket.app"
+                  placeholder="admin@example.com"
                   className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:border-emerald-700"
                 />
               </div>
