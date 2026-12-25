@@ -197,12 +197,15 @@ function ImagePresetDropdown({ value, onChange }: ImagePresetDropdownProps) {
 export function ManagerDashboard() {
   const { user } = useAuth();
   const { showToast } = useToast();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [tab, setTab] = useState<ManagerTab>(() =>
-    searchParams.get('tab') === 'profile' ? 'profile' : 'overview'
-  );
+  const [tab, setTab] = useState<ManagerTab>(() => {
+    const t = searchParams.get('tab');
+    return t === 'profile' || t === 'orders' || t === 'store' || t === 'add' ? t : 'overview';
+  });
   const [data, setData] = useState<ManagerDashboardData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const requestedTab = searchParams.get('tab');
@@ -210,7 +213,17 @@ export function ManagerDashboard() {
       setTab(requestedTab);
     }
   }, [searchParams]);
-  const [loading, setLoading] = useState(true);
+
+  const selectTab = (nextTab: ManagerTab) => {
+    setTab(nextTab);
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextTab === 'overview') {
+      nextParams.delete('tab');
+    } else {
+      nextParams.set('tab', nextTab);
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
 
   const [name, setName] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
@@ -272,20 +285,23 @@ export function ManagerDashboard() {
     }
   };
 
-  const loadDashboard = async () => {
+  const loadDashboard = async (showSkeleton = false) => {
     try {
-      setLoading(true);
+      if (showSkeleton || !data) setLoading(true);
+      setLoadError(null);
       const res = await apiFetch<ManagerDashboardData>('/api/manager/dashboard');
       setData(res);
     } catch (err) {
-      showToast((err as Error).message || 'Could not load Store Manager dashboard.', 'error');
+      const msg = (err as Error).message || 'Could not load Store Manager dashboard.';
+      setLoadError(msg);
+      showToast(msg, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    void loadDashboard();
+    void loadDashboard(true);
   }, []);
 
   const handleAddProduct = async (e: React.FormEvent) => {
@@ -312,7 +328,7 @@ export function ManagerDashboard() {
       setDiscountedPrice('');
       setStock('25');
       await loadDashboard();
-      setTab('store');
+      selectTab('store');
     } catch (err) {
       showToast((err as Error).message || 'Could not add product.', 'error');
     } finally {
@@ -392,11 +408,13 @@ export function ManagerDashboard() {
           title={user?.storeName || 'Assigned Store'}
           activeTab={tab}
           items={navItems}
-          onSelect={setTab}
+          onSelect={selectTab}
         />
 
         <div className="lg:col-span-9 min-w-0 space-y-6">
-          {loading ? (
+          {tab === 'profile' ? (
+            <ProfileSection />
+          ) : tab === 'add' ? null : loading ? (
             <DashboardSkeleton />
           ) : tab === 'overview' && data ? (
             <>
@@ -455,23 +473,29 @@ export function ManagerDashboard() {
                 <h2 className="text-base font-semibold text-zinc-900 mb-4">
                   Store Sales Trend
                 </h2>
-                <div className="h-60 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={data.salesChart} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
-                      <XAxis dataKey="label" interval={0} tick={{ fontSize: 11, fill: '#52525B' }} />
-                      <YAxis tick={{ fontSize: 12, fill: '#52525B' }} />
-                      <Tooltip />
-                      <Area
-                        type="monotone"
-                        dataKey="revenue"
-                        stroke="#14532D"
-                        fill="#DCFCE7"
-                        strokeWidth={2}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
+                {data.salesChart.length === 0 ? (
+                  <div className="h-44 flex items-center justify-center rounded-lg border border-dashed border-zinc-200 bg-[#FAF9F6] text-sm text-zinc-500">
+                    No sales activity recorded yet. Orders placed for your store will appear here.
+                  </div>
+                ) : (
+                  <div className="h-60 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={data.salesChart} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
+                        <XAxis dataKey="label" interval={0} tick={{ fontSize: 11, fill: '#52525B' }} />
+                        <YAxis tick={{ fontSize: 12, fill: '#52525B' }} />
+                        <Tooltip />
+                        <Area
+                          type="monotone"
+                          dataKey="revenue"
+                          stroke="#14532D"
+                          fill="#DCFCE7"
+                          strokeWidth={2}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </div>
             </>
           ) : tab === 'store' && data ? (
@@ -487,7 +511,7 @@ export function ManagerDashboard() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setTab('add')}
+                  onClick={() => selectTab('add')}
                   className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 cursor-pointer"
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
@@ -578,7 +602,9 @@ export function ManagerDashboard() {
                 </div>
               )}
             </div>
-          ) : tab === 'add' ? (
+          ) : null}
+
+          {tab === 'add' ? (
             <form
               onSubmit={handleAddProduct}
               className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6 space-y-4 max-w-2xl"
@@ -586,7 +612,7 @@ export function ManagerDashboard() {
               <div className="space-y-2.5">
                 <button
                   type="button"
-                  onClick={() => setTab('store')}
+                  onClick={() => selectTab('store')}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 bg-[#FAF9F6] text-xs font-semibold text-zinc-700 hover:border-emerald-700 hover:text-emerald-900 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -857,9 +883,23 @@ export function ManagerDashboard() {
                 </div>
               )}
             </div>
-          ) : (
-            <ProfileSection />
-          )}
+          ) : tab !== 'profile' && !loading && !data ? (
+            <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center space-y-3">
+              <p className="text-base font-semibold text-zinc-900">
+                Could not load store manager data
+              </p>
+              <p className="text-sm text-zinc-500">
+                {loadError || 'Please try refreshing this section.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => void loadDashboard(true)}
+                className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
 

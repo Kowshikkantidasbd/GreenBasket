@@ -58,12 +58,16 @@ type CustomerTab = 'overview' | 'cart' | 'orders' | 'profile';
 export function CustomerDashboard() {
   const { items, totals, updateQuantity, removeFromCart } = useCart();
   const { showToast } = useToast();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [tab, setTab] = useState<CustomerTab>(() =>
-    searchParams.get('tab') === 'profile' ? 'profile' : 'overview'
-  );
+  const [tab, setTab] = useState<CustomerTab>(() => {
+    const t = searchParams.get('tab');
+    return t === 'profile' || t === 'orders' || t === 'cart' ? t : 'overview';
+  });
   const [data, setData] = useState<CustomerDashboardData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   useEffect(() => {
     const requestedTab = searchParams.get('tab');
@@ -71,23 +75,35 @@ export function CustomerDashboard() {
       setTab(requestedTab);
     }
   }, [searchParams]);
-  const [loading, setLoading] = useState(true);
-  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
-  const loadDashboard = async () => {
+  const selectTab = (nextTab: CustomerTab) => {
+    setTab(nextTab);
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextTab === 'overview') {
+      nextParams.delete('tab');
+    } else {
+      nextParams.set('tab', nextTab);
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
+
+  const loadDashboard = async (showSkeleton = false) => {
     try {
-      setLoading(true);
+      if (showSkeleton || !data) setLoading(true);
+      setLoadError(null);
       const res = await apiFetch<CustomerDashboardData>('/api/customer/dashboard');
       setData(res);
     } catch (err) {
-      showToast((err as Error).message || 'Could not load customer dashboard.', 'error');
+      const msg = (err as Error).message || 'Could not load customer dashboard.';
+      setLoadError(msg);
+      showToast(msg, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    void loadDashboard();
+    void loadDashboard(true);
   }, []);
 
   const handleCancelOrder = async (orderId: string) => {
@@ -136,12 +152,16 @@ export function CustomerDashboard() {
           title="My Dashboard"
           activeTab={tab}
           items={navItems}
-          onSelect={setTab}
+          onSelect={selectTab}
         />
 
         {/* Main Content */}
         <div className="lg:col-span-9 min-w-0 space-y-6">
-          {loading ? (
+          {tab === 'profile' ? (
+            <ProfileSection />
+          ) : tab === 'cart' ? (
+            null
+          ) : loading ? (
             <DashboardSkeleton />
           ) : tab === 'overview' && data ? (
             <>
@@ -289,7 +309,7 @@ export function CustomerDashboard() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setTab('orders')}
+                    onClick={() => selectTab('orders')}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 hover:text-emerald-700 whitespace-nowrap cursor-pointer"
                   >
                     <span>View All Orders</span>
@@ -348,7 +368,9 @@ export function CustomerDashboard() {
                 )}
               </div>
             </>
-          ) : tab === 'cart' ? (
+          ) : null}
+
+          {tab === 'cart' ? (
             <div className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
                 <h2 className="text-lg font-semibold text-zinc-900">My Cart</h2>
@@ -521,9 +543,23 @@ export function CustomerDashboard() {
                 </div>
               )}
             </div>
-          ) : (
-            <ProfileSection />
-          )}
+          ) : tab !== 'profile' && !loading && !data ? (
+            <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center space-y-3">
+              <p className="text-base font-semibold text-zinc-900">
+                {tab === 'orders' ? 'Could not load your orders' : 'Could not load your dashboard'}
+              </p>
+              <p className="text-sm text-zinc-500">
+                {loadError || 'Please try refreshing this section.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => void loadDashboard(true)}
+                className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

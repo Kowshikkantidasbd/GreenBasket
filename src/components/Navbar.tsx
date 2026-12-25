@@ -118,6 +118,13 @@ export function Navbar() {
             <NotificationCenter />
           </div>
 
+          {/* Desktop Notifications Bell (left of account menu when logged in) */}
+          {user && (
+            <div className="hidden md:block">
+              <NotificationCenter />
+            </div>
+          )}
+
           {user ? (
             <div className="relative hidden md:block" ref={dropdownRef}>
               <button
@@ -228,13 +235,6 @@ export function Navbar() {
               >
                 Register
               </NavLink>
-            </div>
-          )}
-
-          {/* Desktop Notifications Bell (after account menu when logged in) */}
-          {user && (
-            <div className="hidden md:block">
-              <NotificationCenter />
             </div>
           )}
 

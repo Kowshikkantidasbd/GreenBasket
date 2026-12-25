@@ -80,6 +80,15 @@ export function ProfileSection() {
   }, [photoUrl]);
 
   useEffect(() => {
+    if (!user) return;
+    setName(user.name || '');
+    setPhotoUrl(user.photoUrl || '');
+    setCoverPhotoUrl(user.coverPhotoUrl || COVER_PRESETS[0].url);
+    setPhone(user.phone || '');
+    setAddress(user.address || '');
+  }, [user?._id]);
+
+  useEffect(() => {
     setCoverError(false);
   }, [coverPhotoUrl]);
 
@@ -146,13 +155,18 @@ export function ProfileSection() {
     e.preventDefault();
     try {
       setSaving(true);
-      await updateProfile({
+      const updated = await updateProfile({
         name: name.trim(),
         photoUrl: photoUrl.trim(),
         coverPhotoUrl: coverPhotoUrl.trim(),
         phone: phone.trim(),
         address: address.trim(),
       });
+      setName(updated.name || '');
+      setPhotoUrl(updated.photoUrl || '');
+      setCoverPhotoUrl(updated.coverPhotoUrl || COVER_PRESETS[0].url);
+      setPhone(updated.phone || '');
+      setAddress(updated.address || '');
       showToast('Profile information updated.', 'success');
     } catch (err) {
       showToast((err as Error).message || 'Failed to update profile.', 'error');

@@ -102,17 +102,17 @@ export function NotificationCenter() {
         aria-expanded={open}
         aria-haspopup="dialog"
         data-testid="navbar-notifications-btn"
-        className={`relative inline-flex items-center justify-center h-9 w-9 sm:h-9 sm:w-9 rounded-lg border transition-colors cursor-pointer ${
+        className={`relative inline-flex items-center justify-center h-9 w-9 rounded-lg border transition-colors cursor-pointer ${
           open
             ? 'bg-emerald-900 border-emerald-900 text-white'
-            : 'bg-white border-zinc-200 text-zinc-700 hover:border-emerald-800/40 hover:text-emerald-900'
+            : 'bg-white border-zinc-200/90 text-zinc-700 hover:border-emerald-800/40 hover:text-emerald-900'
         }`}
       >
         <Bell className="h-4 w-4" aria-hidden="true" />
         {unreadCount > 0 && (
           <span
             data-testid="navbar-notifications-badge"
-            className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-emerald-600 text-white font-mono text-[10px] font-semibold leading-none ring-2 ring-[#FAF9F6] tabular-nums"
+            className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 inline-flex items-center justify-center rounded-full bg-emerald-600 text-white font-mono text-[10px] font-semibold leading-none ring-2 ring-[#FAF9F6] tabular-nums"
           >
             {badgeLabel}
           </span>

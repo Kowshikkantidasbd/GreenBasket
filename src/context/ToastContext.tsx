@@ -31,6 +31,11 @@ interface ToastContextValue {
 
 const STORAGE_KEY = 'gb_notifications_v1';
 const MAX_NOTIFICATIONS = 25;
+const DEDUPE_WINDOW_MS = 10_000;
+
+function isTransientAuthError(message: string): boolean {
+  return /^authentication required\b/i.test(message.trim());
+}
 
 function isValidNotification(item: unknown): item is NotificationItem {
   if (!item || typeof item !== 'object') return false;
@@ -50,7 +55,10 @@ function loadStoredNotifications(): NotificationItem[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isValidNotification).slice(0, MAX_NOTIFICATIONS);
+    return parsed
+      .filter(isValidNotification)
+      .filter((item) => !(item.variant === 'error' && isTransientAuthError(item.message)))
+      .slice(0, MAX_NOTIFICATIONS);
   } catch {
     return [];
   }
@@ -63,6 +71,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [notifications, setNotifications] = useState<NotificationItem[]>(loadStoredNotifications);
   const syncedUserIdRef = useRef<string | null>(null);
   const fetchEpochRef = useRef(0);
+  const lastShownRef = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
     try {
@@ -83,7 +92,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       .then((res) => {
         if (fetchEpochRef.current !== epoch) return;
         const remote = Array.isArray(res.notifications)
-          ? res.notifications.filter(isValidNotification)
+          ? res.notifications
+              .filter(isValidNotification)
+              .filter((item) => !(item.variant === 'error' && isTransientAuthError(item.message)))
           : [];
         if (remote.length === 0) return;
 
@@ -114,22 +125,37 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const showToast = useCallback((message: string, variant: ToastVariant = 'info') => {
     const trimmed = String(message || '').trim();
     if (!trimmed) return;
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const dedupeKey = `${variant}:${trimmed}`;
+    const lastTs = lastShownRef.current.get(dedupeKey) ?? 0;
+    const isDuplicateInWindow = nowMs - lastTs < DEDUPE_WINDOW_MS;
+    lastShownRef.current.set(dedupeKey, nowMs);
 
-    setToasts((prev) => [...prev.slice(-2), { id, message: trimmed, variant }]);
-    setNotifications((prev) =>
-      [{ id, message: trimmed, variant, createdAt: nowIso, read: false }, ...prev].slice(
-        0,
-        MAX_NOTIFICATIONS
-      )
-    );
+    const id = `${nowMs}-${Math.random().toString(36).slice(2, 6)}`;
+    const nowIso = new Date(nowMs).toISOString();
 
-    if (syncedUserIdRef.current) {
-      void apiFetch('/api/notifications', {
-        method: 'POST',
-        body: JSON.stringify({ id, message: trimmed, variant, createdAt: nowIso }),
-      }).catch(() => {});
+    setToasts((prev) => {
+      const withoutDup = prev.filter((t) => !(t.message === trimmed && t.variant === variant));
+      return [...withoutDup.slice(-2), { id, message: trimmed, variant }];
+    });
+
+    const shouldPersistInBell =
+      !isDuplicateInWindow && !(variant === 'error' && isTransientAuthError(trimmed));
+
+    if (shouldPersistInBell) {
+      setNotifications((prev) =>
+        [{ id, message: trimmed, variant, createdAt: nowIso, read: false }, ...prev].slice(
+          0,
+          MAX_NOTIFICATIONS
+        )
+      );
+
+      if (syncedUserIdRef.current) {
+        void apiFetch('/api/notifications', {
+          method: 'POST',
+          body: JSON.stringify({ id, message: trimmed, variant, createdAt: nowIso }),
+        }).catch(() => {});
+      }
     }
 
     window.setTimeout(() => {
@@ -180,15 +206,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-20 right-3.5 sm:right-5 z-50 flex flex-col gap-2 w-[calc(100vw-1.75rem)] sm:w-96 max-w-sm pointer-events-none"
+        className="fixed top-[4.5rem] sm:top-20 right-3.5 sm:right-6 z-50 flex flex-col gap-2 w-[calc(100vw-1.75rem)] sm:w-96 max-w-sm pointer-events-none"
       >
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, y: 12, scale: 0.97 }}
+              initial={{ opacity: 0, y: -10, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.97 }}
+              exit={{ opacity: 0, y: -8, scale: 0.97 }}
               transition={{ duration: 0.18 }}
               role="status"
               className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg shadow-zinc-900/10 ${

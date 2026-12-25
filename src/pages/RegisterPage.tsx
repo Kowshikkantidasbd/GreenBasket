@@ -11,7 +11,6 @@ import {
   Store,
   Eye,
   EyeOff,
-  CheckCircle2,
   ShoppingBag,
   ArrowRight,
 } from 'lucide-react';
@@ -36,10 +35,6 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [passwordErrors, setPasswordErrors] = useState<string[]>([]);
-
-  const hasMinLen = password.length >= 6;
-  const hasUpper = /[A-Z]/.test(password);
-  const hasLower = /[a-z]/.test(password);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -290,64 +285,66 @@ export function RegisterPage() {
               </div>
             </div>
 
-            {role === 'manager' && (
-              <div>
-                <label htmlFor="reg-store-name" className="block text-xs font-semibold text-zinc-700 mb-1">
-                  Store Name
-                </label>
-                <div className="relative">
-                  <Store
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="reg-store-name"
-                    type="text"
-                    required
-                    value={storeName}
-                    onChange={(e) => {
-                      setStoreName(e.target.value);
-                      if (formErrors.length > 0) setFormErrors([]);
-                    }}
-                    placeholder="Oakwood Organic Grocer"
-                    className="w-full rounded-xl border border-zinc-300 bg-white pl-9 pr-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition-all"
-                  />
+            {/* Photo URL (and Store Name side-by-side when Store Manager is selected so card height stays on one screen) */}
+            <div className={role === 'manager' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : ''}>
+              {role === 'manager' && (
+                <div>
+                  <label htmlFor="reg-store-name" className="block text-xs font-semibold text-zinc-700 mb-1">
+                    Store Name
+                  </label>
+                  <div className="relative">
+                    <Store
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="reg-store-name"
+                      type="text"
+                      required
+                      value={storeName}
+                      onChange={(e) => {
+                        setStoreName(e.target.value);
+                        if (formErrors.length > 0) setFormErrors([]);
+                      }}
+                      placeholder="Oakwood Organic Grocer"
+                      className="w-full rounded-xl border border-zinc-300 bg-white pl-9 pr-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition-all"
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Photo URL with compact live avatar preview */}
-            <div>
-              <label htmlFor="reg-photo" className="block text-xs font-semibold text-zinc-700 mb-1">
-                Photo URL <span className="font-normal text-zinc-400">(Optional)</span>
-              </label>
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <ImageIcon
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="reg-photo"
-                    type="url"
-                    value={photoUrl}
-                    onChange={(e) => {
-                      setPhotoUrl(e.target.value);
-                      setAvatarFailed(false);
-                    }}
-                    placeholder="https://example.com/avatar.jpg"
-                    className="w-full rounded-xl border border-zinc-300 bg-white pl-9 pr-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition-all"
-                  />
+              <div>
+                <label htmlFor="reg-photo" className="block text-xs font-semibold text-zinc-700 mb-1">
+                  Photo URL <span className="font-normal text-zinc-400">(Optional)</span>
+                </label>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <ImageIcon
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="reg-photo"
+                      type="url"
+                      value={photoUrl}
+                      onChange={(e) => {
+                        setPhotoUrl(e.target.value);
+                        setAvatarFailed(false);
+                      }}
+                      placeholder="https://example.com/avatar.jpg"
+                      className="w-full rounded-xl border border-zinc-300 bg-white pl-9 pr-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition-all"
+                    />
+                  </div>
+                  {validPhotoPreview && !avatarFailed && (
+                    <img
+                      src={photoUrl.trim()}
+                      alt="Avatar preview"
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarFailed(true)}
+                      className="h-9 w-9 rounded-xl object-cover border border-zinc-200 shrink-0"
+                    />
+                  )}
                 </div>
-                {validPhotoPreview && !avatarFailed && (
-                  <img
-                    src={photoUrl.trim()}
-                    alt="Avatar preview"
-                    referrerPolicy="no-referrer"
-                    onError={() => setAvatarFailed(true)}
-                    className="h-9 w-9 rounded-xl object-cover border border-zinc-200 shrink-0"
-                  />
-                )}
               </div>
             </div>
 
@@ -387,20 +384,6 @@ export function RegisterPage() {
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px]">
-                <span className={`inline-flex items-center gap-1 ${hasMinLen ? 'text-emerald-700 font-medium' : 'text-zinc-400'}`}>
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                  6+ characters
-                </span>
-                <span className={`inline-flex items-center gap-1 ${hasUpper ? 'text-emerald-700 font-medium' : 'text-zinc-400'}`}>
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                  Uppercase
-                </span>
-                <span className={`inline-flex items-center gap-1 ${hasLower ? 'text-emerald-700 font-medium' : 'text-zinc-400'}`}>
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                  Lowercase
-                </span>
               </div>
             </div>
 

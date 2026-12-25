@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(res.user ?? null);
     } catch {
       if (authEpochRef.current !== startEpoch) return;
-      setUser(null);
+      setUser((prev) => prev ?? null);
     } finally {
       setAuthLoading(false);
     }
@@ -271,10 +271,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       phone: string;
       address: string;
     }) => {
-      const res = await apiFetch<{ user: PublicUser }>('/api/profile', {
+      const res = await apiFetch<{ user: PublicUser; token?: string }>('/api/profile', {
         method: 'PATCH',
         body: JSON.stringify(payload),
       });
+      if (res.token) {
+        setInMemoryToken(res.token);
+      }
+      authEpochRef.current += 1;
       setUser(res.user);
       return res.user;
     },

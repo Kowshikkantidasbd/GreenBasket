@@ -68,7 +68,7 @@ const ADMIN_STORE_PRESETS = [
 
 export function AdminDashboard() {
   const { showToast } = useToast();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [tab, setTab] = useState<AdminTab>(() => {
     const t = searchParams.get('tab');
@@ -78,6 +78,7 @@ export function AdminDashboard() {
     return 'overview';
   });
   const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [stores, setStores] = useState<StoreRecord[]>([]);
   const [editingStore, setEditingStore] = useState<StoreRecord | null>(null);
   const [draftCover, setDraftCover] = useState('');
@@ -100,6 +101,18 @@ export function AdminDashboard() {
       setTab(requestedTab);
     }
   }, [searchParams]);
+
+  const selectTab = (nextTab: AdminTab) => {
+    setTab(nextTab);
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextTab === 'overview') {
+      nextParams.delete('tab');
+    } else {
+      nextParams.set('tab', nextTab);
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
+
   const [paymentFilter, setPaymentFilter] = useState('All');
   const [loading, setLoading] = useState(true);
 
@@ -108,9 +121,10 @@ export function AdminDashboard() {
   const [couponMin, setCouponMin] = useState('25');
   const [creatingCoupon, setCreatingCoupon] = useState(false);
 
-  const loadDashboard = async (statusFilter = paymentFilter) => {
+  const loadDashboard = async (statusFilter = paymentFilter, showSkeleton = false) => {
     try {
-      setLoading(true);
+      if (showSkeleton || !data) setLoading(true);
+      setLoadError(null);
       const [res, storesRes] = await Promise.all([
         apiFetch<AdminDashboardData>(
           `/api/admin/dashboard?paymentStatus=${encodeURIComponent(statusFilter)}`
@@ -120,14 +134,16 @@ export function AdminDashboard() {
       setData(res);
       setStores(storesRes.stores);
     } catch (err) {
-      showToast((err as Error).message || 'Could not load Admin Dashboard.', 'error');
+      const msg = (err as Error).message || 'Could not load Admin Dashboard.';
+      setLoadError(msg);
+      showToast(msg, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    void loadDashboard(paymentFilter);
+    void loadDashboard(paymentFilter, true);
   }, [paymentFilter]);
 
   const openStoreEditor = (store: StoreRecord) => {
@@ -250,11 +266,13 @@ export function AdminDashboard() {
           title="Admin Console"
           activeTab={tab}
           items={navItems}
-          onSelect={setTab}
+          onSelect={selectTab}
         />
 
         <div className="lg:col-span-9 min-w-0 space-y-6">
-          {loading ? (
+          {tab === 'profile' ? (
+            <ProfileSection />
+          ) : loading ? (
             <DashboardSkeleton />
           ) : tab === 'overview' && data ? (
             <>
@@ -616,9 +634,23 @@ export function AdminDashboard() {
                 </div>
               </div>
             </div>
-          ) : (
-            <ProfileSection />
-          )}
+          ) : !loading && !data ? (
+            <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center space-y-3">
+              <p className="text-base font-semibold text-zinc-900">
+                Could not load admin dashboard data
+              </p>
+              <p className="text-sm text-zinc-500">
+                {loadError || 'Please try refreshing this section.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => void loadDashboard(paymentFilter, true)}
+                className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
 
