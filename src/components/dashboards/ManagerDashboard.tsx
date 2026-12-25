@@ -883,11 +883,11 @@ export function ManagerDashboard() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[620px] text-left text-sm">
+                  <table className="w-full min-w-[700px] text-left text-sm">
                     <thead className="border-b border-zinc-200 text-xs text-zinc-500">
                       <tr>
-                        <th className="py-2.5 pr-4 font-medium">Order</th>
-                        <th className="py-2.5 pr-4 font-medium">Customer</th>
+                        <th className="py-2.5 pr-4 font-medium">Order &amp; Items</th>
+                        <th className="py-2.5 pr-4 font-medium">Customer &amp; Delivery</th>
                         <th className="py-2.5 pr-4 font-medium">Date</th>
                         <th className="py-2.5 pr-4 font-medium">Payment</th>
                         <th className="py-2.5 pr-4 text-right font-medium">Amount</th>
@@ -896,16 +896,33 @@ export function ManagerDashboard() {
                     </thead>
                     <tbody className="divide-y divide-zinc-100">
                       {data.orders.map((ord) => (
-                        <tr key={ord._id}>
-                          <td className="py-3.5 pr-4 font-mono text-xs font-semibold text-zinc-900 whitespace-nowrap">
-                            {ord.orderNumber}
+                        <tr key={ord._id} className="align-top">
+                          <td className="py-3.5 pr-4 max-w-[230px]">
+                            <p className="font-mono text-xs font-semibold text-zinc-900 whitespace-nowrap">
+                              {ord.orderNumber}
+                            </p>
+                            <p className="text-[11px] text-zinc-500 mt-0.5 leading-snug">
+                              {ord.items.map((item) => `${item.quantity}x ${item.name}`).join(', ')}
+                            </p>
                           </td>
-                          <td className="py-3.5 pr-4 text-zinc-700">{ord.customerName}</td>
+                          <td className="py-3.5 pr-4 max-w-[220px]">
+                            <p className="text-zinc-900 font-medium text-xs">{ord.customerName}</p>
+                            {ord.deliveryInfo?.contactNumber && (
+                              <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
+                                {ord.deliveryInfo.contactNumber}
+                              </p>
+                            )}
+                            {ord.deliveryInfo?.deliveryAddress && (
+                              <p className="text-[11px] text-zinc-500 leading-snug truncate" title={ord.deliveryInfo.deliveryAddress}>
+                                {ord.deliveryInfo.deliveryAddress}
+                              </p>
+                            )}
+                          </td>
                           <td className="py-3.5 pr-4 text-xs text-zinc-500 tabular-nums whitespace-nowrap">
                             {new Date(ord.createdAt).toLocaleDateString()}
                           </td>
                           <td className="py-3.5 pr-4 text-xs text-zinc-600 whitespace-nowrap">
-                            {ord.paymentStatus}
+                            {ord.paymentMethod} · {ord.paymentStatus}
                           </td>
                           <td className="py-3.5 pr-4 text-right font-mono font-semibold text-zinc-900 tabular-nums whitespace-nowrap">
                             {formatCurrency(ord.totalAmount)}

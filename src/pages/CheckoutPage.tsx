@@ -6,16 +6,33 @@
  * strictly recalculated on the server when `POST /api/orders` runs.
  */
 
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, Lock, Tag, Truck, CreditCard, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useCart } from '../context/CartContext.tsx';
 import { useToast } from '../context/ToastContext.tsx';
 import { apiFetch } from '../lib/api.ts';
 import { calculateOrderTotals, formatCurrency } from '../lib/pricing.ts';
-import type { CouponRecord, PaymentMethod } from '../types/index.ts';
+import type { CartItem, CouponRecord, PaymentMethod } from '../types/index.ts';
 import { PageActionBar } from '../components/PageActionBar.tsx';
+
+const BUY_NOW_STORAGE_KEY = 'gb_buy_now_item';
+
+function readStoredBuyNowItem(): CartItem | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(BUY_NOW_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CartItem>;
+    if (!parsed || typeof parsed.productId !== 'string' || typeof parsed.quantity !== 'number') {
+      return null;
+    }
+    return parsed as CartItem;
+  } catch {
+    return null;
+  }
+}
 
 interface PaymentConfig {
   imgbbConfigured: boolean;
@@ -24,9 +41,22 @@ interface PaymentConfig {
 
 export function CheckoutPage() {
   const { user } = useAuth();
-  const { items, clearCart } = useCart();
+  const { items: cartItems, clearCart } = useCart();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const isBuyNow = searchParams.get('mode') === 'buynow';
+  const stateBuyNow = (location.state as { buyNowItem?: CartItem } | null)?.buyNowItem ?? null;
+  const buyNowItem = useMemo(
+    () => (isBuyNow ? stateBuyNow || readStoredBuyNowItem() : null),
+    [isBuyNow, stateBuyNow]
+  );
+  const items = useMemo(
+    () => (isBuyNow ? (buyNowItem ? [buyNowItem] : []) : cartItems),
+    [isBuyNow, buyNowItem, cartItems]
+  );
 
   const [customerName, setCustomerName] = useState(user?.name || '');
   const [contactNumber, setContactNumber] = useState(user?.phone || '');
@@ -101,17 +131,33 @@ export function CheckoutPage() {
           deliveryInfo: { customerName, contactNumber, deliveryAddress, notes },
           paymentMethod,
           couponCode: appliedCoupon?.code,
+          source: isBuyNow ? 'buynow' : 'cart',
         }),
       });
 
       if (res.gatewayUrl) {
+        if (isBuyNow) {
+          try {
+            window.sessionStorage.removeItem(BUY_NOW_STORAGE_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+        }
         showToast(`Redirecting to ${paymentMethod} secure checkout...`, 'info');
         window.location.assign(res.gatewayUrl);
         return;
       }
 
       if (paymentMethod === 'COD') {
-        clearCart();
+        if (isBuyNow) {
+          try {
+            window.sessionStorage.removeItem(BUY_NOW_STORAGE_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+        } else {
+          clearCart();
+        }
       }
       navigate(res.redirectPath || '/payment/success');
     } catch (err) {
@@ -138,9 +184,14 @@ export function CheckoutPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
-      <PageActionBar backLabel="Back to Cart" backTo="/cart" />
+      <PageActionBar
+        backLabel={isBuyNow && buyNowItem ? 'Back to Product' : 'Back to Cart'}
+        backTo={isBuyNow && buyNowItem ? `/products/${buyNowItem.productId}` : '/cart'}
+      />
       <div className="border-b border-zinc-200 pb-5 sm:pb-6">
-        <p className="text-xs font-medium text-emerald-800 mb-1.5">Secure Checkout</p>
+        <p className="text-xs font-medium text-emerald-800 mb-1.5">
+          {isBuyNow ? 'Direct Buy Now Checkout' : 'Secure Checkout'}
+        </p>
         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-zinc-900">
           Delivery & Payment Details
         </h1>

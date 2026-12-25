@@ -119,11 +119,25 @@ export function ProductDetailsPage() {
       showToast(`${product.name} is currently out of stock.`, 'error');
       return;
     }
-    if (!isInCart(product._id)) {
-      const added = addToCart(product, qty);
-      if (!added) return;
+    const clampedQty = Math.max(1, Math.min(product.stock, qty));
+    const buyNowItem = {
+      productId: product._id,
+      name: product.name,
+      imageUrl: product.imageUrl,
+      storeId: product.storeId,
+      storeName: product.storeName,
+      unit: product.unit,
+      unitPrice: getEffectiveUnitPrice(product),
+      regularPrice: product.regularPrice,
+      quantity: clampedQty,
+      stock: product.stock,
+    };
+    try {
+      window.sessionStorage.setItem('gb_buy_now_item', JSON.stringify(buyNowItem));
+    } catch {
+      // Ignore storage access errors; route state still carries the item
     }
-    navigate('/checkout');
+    navigate('/checkout?mode=buynow', { state: { buyNowItem } });
   };
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
