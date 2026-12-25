@@ -29,9 +29,14 @@ interface ToastContextValue {
   bindNotificationUser: (userId: string | null) => void;
 }
 
-const STORAGE_KEY = 'gb_notifications_v1';
+const STORAGE_KEY_PREFIX = 'gb_notifications_v1';
 const MAX_NOTIFICATIONS = 25;
 const DEDUPE_WINDOW_MS = 10_000;
+const NOTIFICATION_POLL_MS = 15_000;
+
+function getStorageKey(userId: string | null): string {
+  return userId ? `${STORAGE_KEY_PREFIX}:${userId}` : STORAGE_KEY_PREFIX;
+}
 
 function isTransientAuthError(message: string): boolean {
   return /^authentication required\b/i.test(message.trim());
@@ -48,10 +53,10 @@ function isValidNotification(item: unknown): item is NotificationItem {
   );
 }
 
-function loadStoredNotifications(): NotificationItem[] {
+function loadStoredNotifications(userId: string | null = null): NotificationItem[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(getStorageKey(userId));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -68,59 +73,135 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(loadStoredNotifications);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(() =>
+    loadStoredNotifications(null)
+  );
   const syncedUserIdRef = useRef<string | null>(null);
+  const [activeUserId, setActiveUserId] = useState<string | null>(null);
   const fetchEpochRef = useRef(0);
   const lastShownRef = useRef<Map<string, number>>(new Map());
+  const knownServerIdsRef = useRef<Set<string>>(new Set());
+  const hydratedUserRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications.slice(0, MAX_NOTIFICATIONS)));
+      window.localStorage.setItem(
+        getStorageKey(syncedUserIdRef.current),
+        JSON.stringify(notifications.slice(0, MAX_NOTIFICATIONS))
+      );
     } catch {
       // Ignore storage quota errors
     }
   }, [notifications]);
 
-  const bindNotificationUser = useCallback((userId: string | null) => {
-    if (syncedUserIdRef.current === userId) return;
-    syncedUserIdRef.current = userId;
-    const epoch = ++fetchEpochRef.current;
-
-    if (!userId) return;
-
-    void apiFetch<{ notifications: NotificationItem[] }>('/api/notifications')
-      .then((res) => {
-        if (fetchEpochRef.current !== epoch) return;
-        const remote = Array.isArray(res.notifications)
-          ? res.notifications
-              .filter(isValidNotification)
-              .filter((item) => !(item.variant === 'error' && isTransientAuthError(item.message)))
-          : [];
-        if (remote.length === 0) return;
-
-        setNotifications((prev) => {
-          const byId = new Map<string, NotificationItem>();
-          for (const item of [...remote, ...prev]) {
-            const existing = byId.get(item.id);
-            if (!existing) {
-              byId.set(item.id, item);
-            } else if (existing.read !== item.read) {
-              byId.set(item.id, { ...existing, read: existing.read || item.read });
-            }
-          }
-          return Array.from(byId.values())
-            .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
-            .slice(0, MAX_NOTIFICATIONS);
-        });
-      })
-      .catch(() => {
-        // Silent fallback to local cache when offline or unauthenticated
-      });
-  }, []);
-
   const dismiss = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const pushToastBanner = useCallback((message: string, variant: ToastVariant = 'info') => {
+    const trimmed = String(message || '').trim();
+    if (!trimmed) return;
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => {
+      const withoutDup = prev.filter((t) => !(t.message === trimmed && t.variant === variant));
+      return [...withoutDup.slice(-2), { id, message: trimmed, variant }];
+    });
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4500);
+  }, []);
+
+  const fetchServerNotifications = useCallback(
+    (userId: string, epoch: number) => {
+      void apiFetch<{ notifications: NotificationItem[] }>('/api/notifications')
+        .then((res) => {
+          if (fetchEpochRef.current !== epoch || syncedUserIdRef.current !== userId) return;
+          const remote = Array.isArray(res.notifications)
+            ? res.notifications
+                .filter(isValidNotification)
+                .filter((item) => !(item.variant === 'error' && isTransientAuthError(item.message)))
+            : [];
+
+          const isInitialSync = hydratedUserRef.current !== userId;
+          const newUnread: NotificationItem[] = [];
+          for (const item of remote) {
+            if (!knownServerIdsRef.current.has(item.id)) {
+              knownServerIdsRef.current.add(item.id);
+              if (!isInitialSync && !item.read) {
+                newUnread.push(item);
+              }
+            }
+          }
+          hydratedUserRef.current = userId;
+
+          if (remote.length > 0) {
+            setNotifications((prev) => {
+              const byId = new Map<string, NotificationItem>();
+              for (const item of [...remote, ...prev]) {
+                const existing = byId.get(item.id);
+                if (!existing) {
+                  byId.set(item.id, item);
+                } else if (existing.read !== item.read) {
+                  byId.set(item.id, { ...existing, read: existing.read || item.read });
+                }
+              }
+              return Array.from(byId.values())
+                .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+                .slice(0, MAX_NOTIFICATIONS);
+            });
+          }
+
+          if (newUnread.length > 0) {
+            const latest = newUnread[0];
+            pushToastBanner(latest.message, latest.variant);
+          }
+        })
+        .catch(() => {
+          // Silent fallback to local cache when offline or unauthenticated
+        });
+    },
+    [pushToastBanner]
+  );
+
+  const bindNotificationUser = useCallback(
+    (userId: string | null) => {
+      if (syncedUserIdRef.current === userId) return;
+      syncedUserIdRef.current = userId;
+      setActiveUserId(userId);
+      const epoch = ++fetchEpochRef.current;
+      knownServerIdsRef.current = new Set();
+      hydratedUserRef.current = null;
+
+      const scoped = loadStoredNotifications(userId);
+      for (const item of scoped) {
+        knownServerIdsRef.current.add(item.id);
+      }
+      setNotifications(scoped);
+
+      if (!userId) return;
+      fetchServerNotifications(userId, epoch);
+    },
+    [fetchServerNotifications]
+  );
+
+  // Poll for live seller/customer order notifications while signed in
+  useEffect(() => {
+    if (!activeUserId) return;
+    const pollNow = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (syncedUserIdRef.current === activeUserId) {
+        fetchServerNotifications(activeUserId, fetchEpochRef.current);
+      }
+    };
+    const timer = window.setInterval(pollNow, NOTIFICATION_POLL_MS);
+    window.addEventListener('focus', pollNow);
+    document.addEventListener('visibilitychange', pollNow);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', pollNow);
+      document.removeEventListener('visibilitychange', pollNow);
+    };
+  }, [activeUserId, fetchServerNotifications]);
 
   const showToast = useCallback((message: string, variant: ToastVariant = 'info') => {
     const trimmed = String(message || '').trim();
@@ -143,6 +224,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       !isDuplicateInWindow && !(variant === 'error' && isTransientAuthError(trimmed));
 
     if (shouldPersistInBell) {
+      knownServerIdsRef.current.add(id);
       setNotifications((prev) =>
         [{ id, message: trimmed, variant, createdAt: nowIso, read: false }, ...prev].slice(
           0,

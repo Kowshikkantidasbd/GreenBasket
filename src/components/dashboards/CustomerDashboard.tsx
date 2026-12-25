@@ -106,6 +106,17 @@ export function CustomerDashboard() {
     void loadDashboard(true);
   }, []);
 
+  useEffect(() => {
+    if (tab !== 'overview' && tab !== 'orders') return;
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      void apiFetch<CustomerDashboardData>('/api/customer/dashboard')
+        .then((res) => setData(res))
+        .catch(() => {});
+    }, 20_000);
+    return () => window.clearInterval(interval);
+  }, [tab]);
+
   const handleCancelOrder = async (orderId: string) => {
     try {
       setCancellingId(orderId);

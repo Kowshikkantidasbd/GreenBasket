@@ -33,8 +33,8 @@ import {
   Tooltip,
   CartesianGrid,
 } from 'recharts';
-import type { OrderRecord, OrderStatus, ProductRecord, StoreRecord } from '../../types/index.ts';
-import { apiFetch } from '../../lib/api.ts';
+import type { OrderRecord, OrderStatus, ProductRecord, PublicUser, StoreRecord } from '../../types/index.ts';
+import { apiFetch, setInMemoryToken } from '../../lib/api.ts';
 import { formatCurrency, getEffectiveUnitPrice } from '../../lib/pricing.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useToast } from '../../context/ToastContext.tsx';
@@ -195,7 +195,7 @@ function ImagePresetDropdown({ value, onChange }: ImagePresetDropdownProps) {
 }
 
 export function ManagerDashboard() {
-  const { user } = useAuth();
+  const { user, refreshAuth } = useAuth();
   const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -225,7 +225,12 @@ export function ManagerDashboard() {
     setSearchParams(nextParams, { replace: true });
   };
 
+  const resolvedStoreName =
+    data?.store?.name ||
+    (user?.storeName && user.storeName.trim() !== 'Assigned Store' ? user.storeName.trim() : '');
+
   const [name, setName] = useState('');
+  const [storeNameInput, setStoreNameInput] = useState(resolvedStoreName);
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [description, setDescription] = useState('');
   const [unit, setUnit] = useState('1 kg');
@@ -234,6 +239,12 @@ export function ManagerDashboard() {
   const [stock, setStock] = useState('25');
   const [imageUrl, setImageUrl] = useState(IMAGE_PRESETS[0].url);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (resolvedStoreName) {
+      setStoreNameInput((prev) => (prev && prev !== 'Assigned Store' ? prev : resolvedStoreName));
+    }
+  }, [resolvedStoreName]);
 
   const [editingProduct, setEditingProduct] = useState<ProductRecord | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
@@ -304,23 +315,61 @@ export function ManagerDashboard() {
     void loadDashboard(true);
   }, []);
 
+  // Silently refresh orders & KPIs every 20s so new customer orders appear live
+  useEffect(() => {
+    if (tab !== 'overview' && tab !== 'orders') return;
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      void apiFetch<ManagerDashboardData>('/api/manager/dashboard')
+        .then((res) => setData(res))
+        .catch(() => {});
+    }, 20_000);
+    return () => window.clearInterval(interval);
+  }, [tab]);
+
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    const parsedPrice = Number(regularPrice);
+    const parsedDisc = discountedPrice !== '' ? Number(discountedPrice) : null;
+    if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
+      showToast('Please enter a valid regular price greater than 0.', 'error');
+      return;
+    }
+    if (parsedDisc !== null && (Number.isNaN(parsedDisc) || parsedDisc <= 0 || parsedDisc >= parsedPrice)) {
+      showToast('Discounted price must be lower than the regular price.', 'error');
+      return;
+    }
+
     try {
       setSubmitting(true);
-      await apiFetch('/api/manager/products', {
+      const res = await apiFetch<{
+        product: ProductRecord;
+        store?: StoreRecord;
+        user?: PublicUser;
+        token?: string;
+      }>('/api/manager/products', {
         method: 'POST',
         body: JSON.stringify({
           name,
+          storeName: storeNameInput.trim() || undefined,
           category,
           description,
           unit,
-          regularPrice: Number(regularPrice),
-          discountedPrice: discountedPrice ? Number(discountedPrice) : null,
+          regularPrice: parsedPrice,
+          discountedPrice: parsedDisc,
           stock: Number(stock),
           imageUrl,
         }),
       });
+      if (res.token) {
+        setInMemoryToken(res.token);
+      }
+      if (res.store?.name) {
+        setStoreNameInput(res.store.name);
+      }
+      if (res.user) {
+        void refreshAuth();
+      }
       showToast(`${name} added to your store catalog!`, 'success');
       setName('');
       setDescription('');
@@ -405,7 +454,7 @@ export function ManagerDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <DashboardSidebar
           kicker="Store Manager"
-          title={user?.storeName || 'Assigned Store'}
+          title={resolvedStoreName || (user?.name ? `${user.name}'s Store` : 'My Store')}
           activeTab={tab}
           items={navItems}
           onSelect={selectTab}
@@ -643,9 +692,10 @@ export function ManagerDashboard() {
                   <input
                     id="add-prod-store"
                     type="text"
-                    readOnly
-                    value={user?.storeName || 'Assigned Store'}
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-600"
+                    value={storeNameInput}
+                    onChange={(e) => setStoreNameInput(e.target.value)}
+                    placeholder={user?.name ? `${user.name}'s Store` : 'Your Store Name'}
+                    className="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900"
                   />
                 </div>
               </div>
