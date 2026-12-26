@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { ShoppingBag, Heart, Sprout, Check } from 'lucide-react';
 import type { ProductRecord } from '../types/index.ts';
 import {
@@ -45,10 +46,12 @@ export function ProductCard({
   };
 
   return (
-    <article
+    <motion.article
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.18, ease: 'easeOut' }}
       onMouseEnter={handlePrefetch}
       onFocus={handlePrefetch}
-      className="group rounded-2xl border border-zinc-200/90 bg-white overflow-hidden flex flex-col h-full shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-200 sm:hover:-translate-y-0.5 sm:hover:shadow-lg sm:hover:shadow-emerald-950/8 sm:hover:border-emerald-300/90"
+      className="group rounded-2xl border border-zinc-200/90 bg-white overflow-hidden flex flex-col h-full shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-shadow duration-200 sm:hover:shadow-lg sm:hover:shadow-emerald-950/8 sm:hover:border-emerald-300/90"
     >
       <div className="relative h-32 sm:h-44 w-full bg-[#F4F1EA] overflow-hidden shrink-0">
         <Link
@@ -174,17 +177,26 @@ export function ProductCard({
             )}
           </div>
 
-          <div className={showViewDetails ? 'flex sm:grid sm:grid-cols-2 gap-1.5 sm:gap-2' : 'flex'}>
+          <div className={showViewDetails ? 'grid grid-cols-2 gap-1.5 sm:gap-2' : 'flex'}>
             {showViewDetails && (
               <Link
                 to={`/products/${product._id}`}
-                className="hidden sm:inline-flex items-center justify-center px-2.5 py-2 text-xs font-medium text-zinc-700 bg-[#FAF9F6] border border-zinc-200 rounded-xl hover:bg-white hover:border-zinc-300 hover:text-zinc-900 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-medium text-zinc-700 bg-[#FAF9F6] border border-zinc-200 rounded-xl hover:bg-white hover:border-zinc-300 hover:text-zinc-900 transition-colors whitespace-nowrap"
               >
-                View Details
+                {isOffer ? (
+                  'Shop Now'
+                ) : (
+                  <>
+                    <span className="sm:hidden">Details</span>
+                    <span className="hidden sm:inline">View Details</span>
+                  </>
+                )}
               </Link>
             )}
-            <button
+            <motion.button
               type="button"
+              whileHover={product.stock > 0 && !inCart ? { scale: 1.02 } : undefined}
+              whileTap={product.stock > 0 && !inCart ? { scale: 0.98 } : undefined}
               disabled={product.stock <= 0 || inCart}
               onClick={handleAdd}
               aria-label={
@@ -192,7 +204,7 @@ export function ProductCard({
                   ? `${product.name} is in cart`
                   : `Add ${product.name} to cart`
               }
-              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11.5px] sm:text-xs font-semibold rounded-xl transition-all whitespace-nowrap active:scale-[0.98] ${
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-semibold rounded-xl transition-colors whitespace-nowrap ${
                 inCart
                   ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 cursor-default'
                   : product.stock <= 0
@@ -214,10 +226,10 @@ export function ProductCard({
                   </span>
                 </>
               )}
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

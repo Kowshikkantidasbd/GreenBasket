@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   ShieldCheck,
@@ -221,7 +222,7 @@ export function HomePage() {
                         {slide.heading}
                       </p>
                     )}
-                    <p className="hidden sm:block text-xs sm:text-sm md:text-[15px] text-white/90 leading-relaxed max-w-md mb-4 sm:mb-5 drop-shadow-sm">
+                    <p className="text-[11.5px] sm:text-sm md:text-[15px] text-white/90 leading-snug sm:leading-relaxed max-w-md mb-2.5 sm:mb-5 line-clamp-2 sm:line-clamp-none drop-shadow-sm">
                       {slide.description}
                     </p>
                     <Link
@@ -240,7 +241,13 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+      <motion.section
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8"
+      >
         <div className="flex items-end justify-between gap-3 mb-4 sm:mb-7">
           <div className="min-w-0">
             <p className="text-[11px] sm:text-xs font-medium text-emerald-800 mb-0.5 sm:mb-1.5">
@@ -289,9 +296,15 @@ export function HomePage() {
             ))}
           </div>
         )}
-      </section>
+      </motion.section>
 
-      <section className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+      <motion.section
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8"
+      >
         <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-7 lg:p-8">
           <div className="flex items-end justify-between gap-3 mb-4 sm:mb-7">
             <div className="min-w-0">
@@ -326,9 +339,15 @@ export function HomePage() {
             </div>
           )}
         </div>
-      </section>
+      </motion.section>
 
-      <section className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+      <motion.section
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8"
+      >
         <div className="max-w-2xl mb-4 sm:mb-8">
           <p className="text-[11px] sm:text-xs font-medium text-emerald-800 mb-0.5 sm:mb-1.5">
             Built Around Real Groceries
@@ -361,9 +380,15 @@ export function HomePage() {
             );
           })}
         </div>
-      </section>
+      </motion.section>
 
-      <section className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+      <motion.section
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8"
+      >
         <div className="border-t border-zinc-200 pt-8 sm:pt-14">
           <div className="max-w-2xl mb-4 sm:mb-8">
             <p className="text-[11px] sm:text-xs font-medium text-emerald-800 mb-0.5 sm:mb-1.5">
@@ -384,9 +409,15 @@ export function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+      <motion.section
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="cv-auto max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8"
+      >
         <div className="flex items-end justify-between gap-3 mb-4 sm:mb-7">
           <div className="min-w-0">
             <p className="text-[11px] sm:text-xs font-medium text-emerald-800 mb-0.5 sm:mb-1.5">
@@ -486,7 +517,7 @@ export function HomePage() {
             </article>
           ))}
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }
