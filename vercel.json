@@ -5,7 +5,7 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "https://greenbasket-api-xi.vercel.app/api/$1" },
     { "source": "/auth/callback", "destination": "https://greenbasket-api-xi.vercel.app/auth/callback" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/|auth/|assets/|src/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

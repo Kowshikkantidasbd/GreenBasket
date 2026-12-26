@@ -1,31 +1,53 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
 import { FullScreenLoader } from '../components/LoadingSkeletons.tsx';
 import { HomePage } from '../pages/HomePage.tsx';
+import { lazyWithRetry, reloadOnceForChunkError } from '../lib/lazyRetry.ts';
 import RootLayout from './layout.tsx';
 import './globals.css';
 
-const ShopPage = lazy(() => import('../pages/ShopPage.tsx').then((m) => ({ default: m.ShopPage })));
-const ProductDetailsPage = lazy(() =>
+const ShopPage = lazyWithRetry(() =>
+  import('../pages/ShopPage.tsx').then((m) => ({ default: m.ShopPage }))
+);
+const ProductDetailsPage = lazyWithRetry(() =>
   import('../pages/ProductDetailsPage.tsx').then((m) => ({ default: m.ProductDetailsPage }))
 );
-const LoginPage = lazy(() => import('../pages/LoginPage.tsx').then((m) => ({ default: m.LoginPage })));
-const RegisterPage = lazy(() => import('../pages/RegisterPage.tsx').then((m) => ({ default: m.RegisterPage })));
-const ForgotPasswordPage = lazy(() =>
+const LoginPage = lazyWithRetry(() =>
+  import('../pages/LoginPage.tsx').then((m) => ({ default: m.LoginPage }))
+);
+const RegisterPage = lazyWithRetry(() =>
+  import('../pages/RegisterPage.tsx').then((m) => ({ default: m.RegisterPage }))
+);
+const ForgotPasswordPage = lazyWithRetry(() =>
   import('../pages/ForgotPasswordPage.tsx').then((m) => ({ default: m.ForgotPasswordPage }))
 );
-const CartPage = lazy(() => import('../pages/CartPage.tsx').then((m) => ({ default: m.CartPage })));
-const CheckoutPage = lazy(() => import('../pages/CheckoutPage.tsx').then((m) => ({ default: m.CheckoutPage })));
-const PaymentResultPage = lazy(() =>
+const CartPage = lazyWithRetry(() =>
+  import('../pages/CartPage.tsx').then((m) => ({ default: m.CartPage }))
+);
+const CheckoutPage = lazyWithRetry(() =>
+  import('../pages/CheckoutPage.tsx').then((m) => ({ default: m.CheckoutPage }))
+);
+const PaymentResultPage = lazyWithRetry(() =>
   import('../pages/PaymentResultPage.tsx').then((m) => ({ default: m.PaymentResultPage }))
 );
-const WishlistPage = lazy(() => import('../pages/WishlistPage.tsx').then((m) => ({ default: m.WishlistPage })));
-const DashboardPage = lazy(() =>
+const WishlistPage = lazyWithRetry(() =>
+  import('../pages/WishlistPage.tsx').then((m) => ({ default: m.WishlistPage }))
+);
+const DashboardPage = lazyWithRetry(() =>
   import('../pages/DashboardPage.tsx').then((m) => ({ default: m.DashboardPage }))
 );
-const NotFoundPage = lazy(() => import('../pages/NotFoundPage.tsx').then((m) => ({ default: m.NotFoundPage })));
+const NotFoundPage = lazyWithRetry(() =>
+  import('../pages/NotFoundPage.tsx').then((m) => ({ default: m.NotFoundPage }))
+);
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    reloadOnceForChunkError();
+  });
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, authLoading } = useAuth();

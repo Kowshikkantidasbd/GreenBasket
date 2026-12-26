@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { isChunkLoadError, reloadOnceForChunkError } from '../lib/lazyRetry.ts';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -19,6 +20,12 @@ export class ErrorBoundary extends React.Component<
     return { hasError: true, message: error.message || 'An unexpected error occurred.' };
   }
 
+  componentDidCatch(error: Error) {
+    if (isChunkLoadError(error)) {
+      reloadOnceForChunkError();
+    }
+  }
+
   render() {
     if (this.state.hasError) {
       return (
@@ -29,16 +36,26 @@ export class ErrorBoundary extends React.Component<
               Something went wrong
             </h1>
             <p className="text-sm text-zinc-600">{this.state.message}</p>
-            <button
-              type="button"
-              onClick={() => {
-                this.setState({ hasError: false, message: '' });
-                window.location.href = '/';
-              }}
-              className="px-5 py-2.5 rounded-lg bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800 cursor-pointer"
-            >
-              Return to Homepage
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-sm font-semibold hover:bg-zinc-50 cursor-pointer"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                <span>Reload Page</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  this.setState({ hasError: false, message: '' });
+                  window.location.href = '/';
+                }}
+                className="px-5 py-2.5 rounded-lg bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800 cursor-pointer"
+              >
+                Return to Homepage
+              </button>
+            </div>
           </div>
         </div>
       );

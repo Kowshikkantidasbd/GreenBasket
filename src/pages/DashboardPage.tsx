@@ -1,15 +1,16 @@
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { FullScreenLoader } from '../components/LoadingSkeletons.tsx';
 import { PageActionBar } from '../components/PageActionBar.tsx';
+import { lazyWithRetry } from '../lib/lazyRetry.ts';
 
-const AdminDashboard = lazy(() =>
+const AdminDashboard = lazyWithRetry(() =>
   import('../components/dashboards/AdminDashboard.tsx').then((m) => ({ default: m.AdminDashboard }))
 );
-const ManagerDashboard = lazy(() =>
+const ManagerDashboard = lazyWithRetry(() =>
   import('../components/dashboards/ManagerDashboard.tsx').then((m) => ({ default: m.ManagerDashboard }))
 );
-const CustomerDashboard = lazy(() =>
+const CustomerDashboard = lazyWithRetry(() =>
   import('../components/dashboards/CustomerDashboard.tsx').then((m) => ({ default: m.CustomerDashboard }))
 );
 
